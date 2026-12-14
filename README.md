@@ -280,6 +280,7 @@ flashclick/
 │   ├── test_startup_warning.py   # Startup, version, and warning tests
 │   └── test_random_images.py     # Random image mode tests
 └── assets/
+    ├── flashclick_logo.svg       # Project logo (not part of the image menu)
     ├── images/
     │   ├── leds/
     │   │   ├── leds_{blue,green,red,yellow}_3x3.svg
