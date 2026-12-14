@@ -11,17 +11,20 @@ WARNING: Do not use this program if you or someone nearby is at risk of seizures
 
 import argparse
 import os
+import random
 import sys
 import pygame
 from pathlib import Path
 
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_FREQUENCY = 40
+DEFAULT_RANDOM_IMAGE_INTERVAL = 10  # Seconds between image changes in random image mode
+IMAGE_EXTENSIONS = (".svg", ".png", ".jpg", ".jpeg", ".gif", ".bmp")
 
 
 class FlashClick:
-    def __init__(self, frequency=40, image_path=None, sound_path=None, fullscreen=False, maximize=False, duration=None, duty_cycle=0.8):
+    def __init__(self, frequency=40, image_path=None, sound_path=None, fullscreen=False, maximize=False, duration=None, duty_cycle=0.8, random_images=False, random_interval=DEFAULT_RANDOM_IMAGE_INTERVAL, random_folder=None):
         """
         Initialize FlashClick application.
         
@@ -33,6 +36,9 @@ class FlashClick:
             maximize: Whether to maximize window (ignored if fullscreen=True)
             duration: Duration in seconds (None = infinite)
             duty_cycle: Fraction of time image is on (0-1, default: 0.8 = 80%)
+            random_images: Switch to a random image from assets/images/ periodically
+            random_interval: Seconds between random image switches (default: 10)
+            random_folder: Limit random mode to this subfolder of assets/images/ (default: all folders)
         """
         self.frequency = frequency
         self.fullscreen = fullscreen
@@ -40,8 +46,19 @@ class FlashClick:
         self.duration = duration
         self.duty_cycle = max(0.01, min(0.99, duty_cycle))  # Clamp to 1-99%
         
+        self.random_images = random_images
+        self.random_interval = random_interval
+        self.image_paths = []
+        self.image_surfaces = {}
+        
         # Resolve image path with smart defaults
-        if image_path:
+        if random_images:
+            self.image_paths = self._get_image_files(random_folder)
+            if not self.image_paths:
+                print(f"Error: No image files found in assets/images/{random_folder or ''}")
+                sys.exit(1)
+            self.image_path = random.choice(self.image_paths)
+        elif image_path:
             self.image_path = self._resolve_asset_path(image_path, "images")
         else:
             self.image_path = self._get_default_image()
@@ -62,8 +79,8 @@ class FlashClick:
         # Setup display first (needed for image scaling)
         self.setup_display()
         
-        # Load and pre-render image
-        self.image_surface = self._load_and_prescale_image()
+        # Load and pre-render image(s)
+        self._prescale_images()
         
         # Timing
         self.clock = pygame.time.Clock()
@@ -73,6 +90,29 @@ class FlashClick:
         self.on_state = True
         self.state_start_time = 0
         self.start_time = pygame.time.get_ticks() / 1000.0
+        self.last_image_switch_time = self.start_time
+    
+    def _get_image_files(self, folder=None):
+        """Get supported image files under assets/images, optionally limited to one subfolder."""
+        images_dir = Path(__file__).parent / "assets" / "images"
+        if folder:
+            images_dir = images_dir / folder
+        return [str(f) for f in sorted(images_dir.rglob("*"))
+                if f.is_file() and f.suffix.lower() in IMAGE_EXTENSIONS]
+    
+    def _prescale_images(self):
+        """Pre-render the current image, or every image in random mode, so switching is instant."""
+        if self.random_images:
+            self.image_surfaces = {p: self._load_and_prescale_image(p) for p in self.image_paths}
+            self.image_surface = self.image_surfaces[self.image_path]
+        else:
+            self.image_surface = self._load_and_prescale_image(self.image_path)
+    
+    def _switch_to_random_image(self):
+        """Switch to a randomly chosen image different from the current one (when possible)."""
+        candidates = [p for p in self.image_paths if p != self.image_path] or self.image_paths
+        self.image_path = random.choice(candidates)
+        self.image_surface = self.image_surfaces[self.image_path]
         
     def _resolve_asset_path(self, filename, subdirectory):
         """
@@ -85,20 +125,31 @@ class FlashClick:
         
         # If it's already an absolute or relative path with directories, use as-is
         if len(path.parts) > 1:
+            # Allow "folder/file" relative to the assets subdirectory
+            in_assets = Path(__file__).parent / "assets" / subdirectory / path
+            if not path.is_absolute() and not path.exists() and in_assets.exists():
+                return str(in_assets)
             return str(filename)
         
         # Otherwise, assume it's in assets/subdirectory/
         assets_dir = Path(__file__).parent / "assets" / subdirectory
-        return str(assets_dir / filename)
+        direct = assets_dir / filename
+        if not direct.exists():
+            # Bare name: look inside subfolders (first match in sorted order)
+            matches = sorted(assets_dir.rglob(path.name))
+            if matches:
+                return str(matches[0])
+        return str(direct)
     
     def _get_svg_files(self):
         """Get list of SVG files in assets/images directory."""
         images_dir = Path(__file__).parent / "assets" / "images"
-        svg_files = sorted(images_dir.glob("*.svg"))
+        svg_files = sorted(images_dir.rglob("*.svg"))
         return [str(f) for f in svg_files]
     
     def _prompt_for_svg(self):
         """Prompt user to select an SVG if multiple are available."""
+        images_dir = Path(__file__).parent / "assets" / "images"
         svg_files = self._get_svg_files()
         
         if not svg_files:
@@ -111,7 +162,7 @@ class FlashClick:
         # Multiple SVGs available - prompt user
         print("\nMultiple SVG images available:")
         for i, svg_path in enumerate(svg_files, 1):
-            svg_name = Path(svg_path).name
+            svg_name = Path(svg_path).relative_to(images_dir).as_posix()
             print(f"  {i}. {svg_name}")
         
         while True:
@@ -127,7 +178,7 @@ class FlashClick:
     
     def _get_default_image(self):
         """Get path to default or user-selected SVG."""
-        default_path = str(Path(__file__).parent / "assets" / "images" / "happy_face.svg")
+        default_path = str(Path(__file__).parent / "assets" / "images" / "misc" / "happy_face.svg")
         
         # Check if default exists
         if os.path.exists(default_path):
@@ -197,10 +248,10 @@ class FlashClick:
             print(f"Error loading sound: {e}")
             sys.exit(1)
     
-    def _load_and_prescale_image(self):
+    def _load_and_prescale_image(self, image_path):
         """Load image and pre-render to surface at display size for clean rendering."""
-        if not os.path.exists(self.image_path):
-            print(f"Error: Image file not found at {self.image_path}")
+        if not os.path.exists(image_path):
+            print(f"Error: Image file not found at {image_path}")
             sys.exit(1)
         
         try:
@@ -213,14 +264,14 @@ class FlashClick:
             max_height = screen_height - 100
             
             # Load image (SVG or raster)
-            if self.image_path.lower().endswith('.svg'):
-                raw_image = self._load_svg_at_size(max_width, max_height)
+            if image_path.lower().endswith('.svg'):
+                raw_image = self._load_svg_at_size(image_path, max_width, max_height)
                 img_width, img_height = raw_image.get_size()
                 # SVG already scaled to fit, so use it directly
                 scaled_image = raw_image
             else:
                 # For raster images (PNG, JPEG, etc.)
-                raw_image = pygame.image.load(self.image_path)
+                raw_image = pygame.image.load(image_path)
                 img_width, img_height = raw_image.get_size()
                 
                 # Calculate scaling to maintain aspect ratio
@@ -244,11 +295,11 @@ class FlashClick:
             print(f"Error loading image: {e}")
             sys.exit(1)
     
-    def _load_svg_at_size(self, max_width, max_height):
+    def _load_svg_at_size(self, image_path, max_width, max_height):
         """Load SVG and scale using high-quality multi-pass filtering for smooth rendering."""
         try:
             # Load SVG (pygame will handle basic SVG rendering)
-            raw_image = pygame.image.load(self.image_path)
+            raw_image = pygame.image.load(image_path)
             img_width, img_height = raw_image.get_size()
             
             # Calculate scale to fit in available space while maintaining aspect ratio
@@ -359,7 +410,12 @@ class FlashClick:
                     # Window was resized - update display to new size and rescale image
                     new_size = event.size
                     self.screen = pygame.display.set_mode(new_size, pygame.RESIZABLE)
-                    self.image_surface = self._load_and_prescale_image()
+                    self._prescale_images()
+            
+            # Switch to a new random image at each interval
+            if self.random_images and current_time - self.last_image_switch_time >= self.random_interval:
+                self._switch_to_random_image()
+                self.last_image_switch_time = current_time
             
             # Timing logic - use variable duty cycle
             elapsed_in_cycle = current_time - self.state_start_time
@@ -415,6 +471,16 @@ def main():
         help="Path to SVG or image file (or just filename for assets/images/)"
     )
     parser.add_argument(
+        "-r", "--random-images",
+        action="store_true",
+        help="Switch to a random image from assets/images/ periodically (cannot be combined with --image)"
+    )
+    parser.add_argument(
+        "-ri", "--random-interval",
+        type=float,
+        help=f"Seconds between random image switches (requires --random-images, default: {DEFAULT_RANDOM_IMAGE_INTERVAL})"
+    )
+    parser.add_argument(
         "-s", "--sound",
         type=str,
         help="Path to audio file (or just filename for assets/sounds/)"
@@ -442,6 +508,16 @@ def main():
     )
     
     args = parser.parse_args()
+
+    if args.random_images and args.image:
+        parser.error("--random-images cannot be combined with --image")
+    if args.random_interval is not None:
+        if not args.random_images:
+            parser.error("--random-interval requires --random-images")
+        if not args.random_interval > 0:
+            parser.error("--random-interval must be greater than 0 seconds")
+    if args.random_interval is None:
+        args.random_interval = DEFAULT_RANDOM_IMAGE_INTERVAL
 
     if args.hz is None:
         while True:
@@ -486,27 +562,39 @@ def main():
     
     # Prompt for SVG selection if not specified and multiple SVGs available
     image_path = args.image
-    if not image_path:
+    random_folder = None
+    if not image_path and not args.random_images:
         images_dir = Path(__file__).parent / "assets" / "images"
-        svg_files = sorted(images_dir.glob("*.svg"))
+        svg_files = sorted(images_dir.rglob("*.svg"))
         
         if len(svg_files) > 1:
+            folders = sorted({f.relative_to(images_dir).parts[0] for f in svg_files
+                              if len(f.relative_to(images_dir).parts) > 1})
+            # Menu options after the images: RANDOM ANY, then one RANDOM <folder> per folder
+            random_options = [("RANDOM ANY", None)] + [(f"RANDOM {name}", name) for name in folders]
+            last_choice = len(svg_files) + len(random_options)
             print("\nMultiple SVG images available:")
             for i, svg_path in enumerate(svg_files, 1):
-                svg_name = Path(svg_path).name
+                svg_name = svg_path.relative_to(images_dir).as_posix()
                 print(f"  {i}. {svg_name}")
+            for i, (label, _) in enumerate(random_options, len(svg_files) + 1):
+                print(f"  {i}. {label}")
             
             while True:
                 try:
-                    choice = input(f"\nSelect image (1-{len(svg_files)}): ").strip()
+                    choice = input(f"\nSelect image (1-{last_choice}): ").strip()
                     choice_idx = int(choice) - 1
                     if 0 <= choice_idx < len(svg_files):
                         image_path = str(svg_files[choice_idx])
                         break
+                    elif len(svg_files) <= choice_idx < last_choice:
+                        args.random_images = True
+                        random_folder = random_options[choice_idx - len(svg_files)][1]
+                        break
                     else:
-                        print(f"Please enter a number between 1 and {len(svg_files)}")
+                        print(f"Please enter a number between 1 and {last_choice}")
                 except ValueError:
-                    print(f"Please enter a valid number between 1 and {len(svg_files)}")
+                    print(f"Please enter a valid number between 1 and {last_choice}")
     
     # Prompt for sound selection if not specified and multiple sounds available
     sound_path = args.sound
@@ -567,7 +655,10 @@ def main():
         fullscreen=fullscreen,
         maximize=maximize,
         duration=args.duration,
-        duty_cycle=args.duty_cycle
+        duty_cycle=args.duty_cycle,
+        random_images=args.random_images,
+        random_folder=random_folder,
+        random_interval=args.random_interval
     )
     
     try:

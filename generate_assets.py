@@ -94,7 +94,8 @@ def main():
     sounds_dir.mkdir(exist_ok=True)
     
     # Generate SVG
-    svg_path = images_dir / "happy_face.svg"
+    svg_path = images_dir / "misc" / "happy_face.svg"
+    svg_path.parent.mkdir(exist_ok=True)
     svg_content = generate_happy_face_svg()
     with open(svg_path, 'w') as f:
         f.write(svg_content)

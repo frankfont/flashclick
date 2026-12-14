@@ -31,6 +31,12 @@ Just type the number and press Enter!
 # 60Hz frequency (still shows prompts for image, sound, and display mode)
 ./flashclick.sh --hz 60
 
+# Random image mode - new random image every 10 seconds
+./flashclick.sh --random-images
+
+# Random image mode with a new image every 30 seconds
+./flashclick.sh --random-images --random-interval 30
+
 # Maximized window (resizable, scales to ~90% of screen)
 ./flashclick.sh --maximize
 
@@ -58,7 +64,7 @@ Just type the number and press Enter!
 When you run `./flashclick.sh` with minimal arguments, you'll see prompts:
 
 ```
-flashclick.py version 1.0.0
+flashclick.py version 1.1.0
 Enter frequency in Hz (1-240, default 40): 60
 
 WARNING: This program flashes images and plays sounds at 60 Hz.
@@ -66,17 +72,26 @@ Do not use it if you or someone nearby is at risk of seizures.
 Press Y and Enter to acknowledge and continue; any other response exits: Y
 
 Multiple SVG images available:
-  1. happy_face.svg
-  2. leds_blue_3x3.svg
-  3. leds_blue_9x9.svg
-  4. leds_green_3x3.svg
-  5. leds_green_9x9.svg
-  6. leds_red_3x3.svg
-  7. leds_red_9x9.svg
-  8. leds_yellow_3x3.svg
-  9. leds_yellow_9x9.svg
+  1. leds/leds_blue_3x3.svg
+  2. leds/leds_blue_9x9.svg
+  3. leds/leds_green_3x3.svg
+  4. leds/leds_green_9x9.svg
+  5. leds/leds_red_3x3.svg
+  6. leds/leds_red_9x9.svg
+  7. leds/leds_yellow_3x3.svg
+  8. leds/leds_yellow_9x9.svg
+  9. misc/happy_face.svg
+  10. misc/trees_pine.svg
+  11. words/words_ewrip.svg
+  12. words/words_tdoyt.svg
+  13. words/words_wswwapts.svg
+  14. words/words_yatpbsar.svg
+  15. RANDOM ANY
+  16. RANDOM leds
+  17. RANDOM misc
+  18. RANDOM words
 
-Select image (1-9): 1
+Select image (1-18): 9
 
 Multiple sound files available:
   1. click.wav
@@ -104,6 +119,8 @@ Select display mode (1-3): 2
 | Duty Cycle | `-dc` | `--duty-cycle` | `--duty-cycle 0.8` | On/off ratio (0.01-0.99, default 0.8) |
 | Maximize | `-m` | `--maximize` | `--maximize` | Maximize window (~90% of screen, resizable) |
 | Fullscreen | `-fs` | `--fullscreen` | `--fullscreen` | Run in fullscreen mode |
+| Random Images | `-r` | `--random-images` | `--random-images` | Switch to a random image from assets/images/ every 10 seconds (not combinable with `--image`) |
+| Random Interval | `-ri` | `--random-interval` | `-r --random-interval 30` | Seconds between random image switches (default 10; requires `--random-images`) |
 | Duration | `-d` | `--duration` | `--duration 30` | Run time in seconds |
 
 ## Window Display Modes
@@ -160,6 +177,10 @@ No need to type the full path for built-in assets - just the filename!
 - `leds_yellow_9x9.svg` - 9×9 matrix of bright yellow circles
 - `leds_green_9x9.svg` - 9×9 matrix of bright green circles
 - `leds_blue_9x9.svg` - 9×9 matrix of bright blue circles
+- `words_ewrip.svg` - "Everything within reach is possible"
+- `words_tdoyt.svg` - "Tomorrow depends on you today"
+- `words_wswwapts.svg` - "We see what we are prepared to see"
+- `words_yatpbsar.svg` - "You are the person between stimulus and response"
 
 ### Sounds
 - `click.wav` - High-pitched click (~1kHz)

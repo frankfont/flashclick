@@ -19,10 +19,11 @@ Before starting the display or sound, the program shows a warning with the selec
 - **Pre-rendered graphics**: Image cached at startup, no resampling artifacts
 - **Custom images**: Use any SVG, PNG, JPG, or other image format
 - **Custom sounds**: Choose from multiple audio files or provide your own
-- **Built-in assets**: Happy face and colored 3×3 and 9×9 LED matrix SVGs with high and low click sounds
+- **Built-in assets**: Happy face and colored 3×3 and 9×9 LED matrix SVGs, inspirational text SVGs, with high and low click sounds
 - **Interactive prompting**: Prompts for frequency, images, sounds, and display mode
 - **Flexible window modes**: Standard, maximized, or fullscreen display
 - **Resizable window**: Adjust window size dynamically, image auto-scales
+- **Random image mode**: With `--random-images`, switches to a randomly chosen image from `assets/images/` every 10 seconds (change with `--random-interval`)
 - **Duration control**: Run indefinitely or for a specific duration
 - **Cross-platform**: Works on Windows, macOS, and Linux
 
@@ -86,6 +87,12 @@ python flashclick.py
                          • Just filename: assumes assets/images/FILENAME
                          • Full path: uses as-is (backward compatible)
                          • Auto-prompts if multiple available and not specified
+-r, --random-images     Switch to a random image from assets/images/ every 10 seconds
+                         • Never repeats the same image twice in a row
+                         • Skips the image prompt; cannot be combined with --image
+-ri, --random-interval SECONDS
+                         Seconds between random image switches (default: 10;
+                         requires --random-images; must be greater than 0)
 -s, --sound PATH        Path/filename of WAV audio file
                          • Just filename: assumes assets/sounds/FILENAME
                          • Full path: uses as-is (backward compatible)
@@ -138,7 +145,7 @@ FlashClick supports three window display modes:
 When you run `./flashclick.sh` without specifying frequency, image, sound, or display mode, FlashClick will **interactively prompt you** to choose:
 
 ```
-flashclick.py version 1.0.0
+flashclick.py version 1.1.0
 Enter frequency in Hz (1-240, default 40): 60
 
 WARNING: This program flashes images and plays sounds at 60 Hz.
@@ -146,17 +153,26 @@ Do not use it if you or someone nearby is at risk of seizures.
 Press Y and Enter to acknowledge and continue; any other response exits: Y
 
 Multiple SVG images available:
-  1. happy_face.svg
-  2. leds_blue_3x3.svg
-  3. leds_blue_9x9.svg
-  4. leds_green_3x3.svg
-  5. leds_green_9x9.svg
-  6. leds_red_3x3.svg
-  7. leds_red_9x9.svg
-  8. leds_yellow_3x3.svg
-  9. leds_yellow_9x9.svg
+  1. leds/leds_blue_3x3.svg
+  2. leds/leds_blue_9x9.svg
+  3. leds/leds_green_3x3.svg
+  4. leds/leds_green_9x9.svg
+  5. leds/leds_red_3x3.svg
+  6. leds/leds_red_9x9.svg
+  7. leds/leds_yellow_3x3.svg
+  8. leds/leds_yellow_9x9.svg
+  9. misc/happy_face.svg
+  10. misc/trees_pine.svg
+  11. words/words_ewrip.svg
+  12. words/words_tdoyt.svg
+  13. words/words_wswwapts.svg
+  14. words/words_yatpbsar.svg
+  15. RANDOM ANY
+  16. RANDOM leds
+  17. RANDOM misc
+  18. RANDOM words
 
-Select image (1-9): 6
+Select image (1-18): 5
 
 Multiple sound files available:
   1. click.wav
@@ -174,7 +190,7 @@ Select display mode (1-3): 2
 
 **How it works:**
 - If you omit `--hz` or `-f`, enter a frequency or press Enter for 40 Hz
-- If you have multiple images, you'll be prompted to pick one
+- If you have multiple images, you'll be prompted to pick one, or choose a **RANDOM** option (listed last) to switch to a random image every 10 seconds: **RANDOM ANY** picks from images in any folder (same as `--random-images`), and **RANDOM &lt;folder&gt;** (e.g. `RANDOM leds`) picks only from that folder
 - If you have multiple sounds, you'll be prompted to pick one
 - You'll always be prompted for display mode (unless you use `-m` or `-fs` flags)
 - Just type the number and press Enter!
@@ -203,7 +219,10 @@ Both `--image` and `--sound` use smart path resolution:
 ## Available Built-in Assets
 
 ### Images (in `assets/images/`)
+Images can be grouped into subfolders (e.g. `leds/`, `misc/`, `words/`); the selection menu shows them as `folder/filename`, and `--image` accepts either a bare filename or `folder/filename`. Random mode also includes images in subfolders.
+
 - `happy_face.svg` - Friendly yellow happy face (default)
+- `trees_pine.svg` - Collection of bright green simple pine trees
 - `leds_red_3x3.svg` - 3×3 matrix of bright red circles
 - `leds_yellow_3x3.svg` - 3×3 matrix of bright yellow circles
 - `leds_green_3x3.svg` - 3×3 matrix of bright green circles
@@ -212,6 +231,10 @@ Both `--image` and `--sound` use smart path resolution:
 - `leds_yellow_9x9.svg` - 9×9 matrix of bright yellow circles
 - `leds_green_9x9.svg` - 9×9 matrix of bright green circles
 - `leds_blue_9x9.svg` - 9×9 matrix of bright blue circles
+- `words_ewrip.svg` - "Everything within reach is possible"
+- `words_tdoyt.svg` - "Tomorrow depends on you today"
+- `words_wswwapts.svg` - "We see what we are prepared to see"
+- `words_yatpbsar.svg` - "You are the person between stimulus and response"
 
 ### Sounds (in `assets/sounds/`)
 - `click.wav` - High-pitched click (~1kHz, default)
@@ -254,18 +277,21 @@ flashclick/
 ├── LICENSE                       # License
 ├── .gitignore                    # Git exclusions
 ├── tests/
-│   └── test_startup_warning.py   # Startup and warning tests
+│   ├── test_startup_warning.py   # Startup, version, and warning tests
+│   └── test_random_images.py     # Random image mode tests
 └── assets/
     ├── images/
-    │   ├── happy_face.svg
-    │   ├── leds_blue_3x3.svg
-    │   ├── leds_blue_9x9.svg
-    │   ├── leds_green_3x3.svg
-    │   ├── leds_green_9x9.svg
-    │   ├── leds_red_3x3.svg
-    │   ├── leds_red_9x9.svg
-    │   ├── leds_yellow_3x3.svg
-    │   └── leds_yellow_9x9.svg
+    │   ├── leds/
+    │   │   ├── leds_{blue,green,red,yellow}_3x3.svg
+    │   │   └── leds_{blue,green,red,yellow}_9x9.svg
+    │   ├── misc/
+    │   │   ├── happy_face.svg
+    │   │   └── trees_pine.svg
+    │   └── words/
+    │       ├── words_ewrip.svg
+    │       ├── words_tdoyt.svg
+    │       ├── words_wswwapts.svg
+    │       └── words_yatpbsar.svg
     └── sounds/
         ├── click.wav
         └── low_click.wav

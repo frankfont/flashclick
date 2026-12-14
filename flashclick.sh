@@ -57,7 +57,7 @@ else
 fi
 
 # Step 3: Generate assets if they don't exist
-if [ ! -f "$SCRIPT_DIR/assets/images/happy_face.svg" ] || [ ! -f "$SCRIPT_DIR/assets/sounds/click.wav" ]; then
+if [ ! -f "$SCRIPT_DIR/assets/images/misc/happy_face.svg" ] || [ ! -f "$SCRIPT_DIR/assets/sounds/click.wav" ]; then
     echo -e "${BLUE}Generating assets...${NC}"
     "$VENV_PYTHON" "$SCRIPT_DIR/generate_assets.py"
     echo -e "${GREEN}✓ Assets generated${NC}"
