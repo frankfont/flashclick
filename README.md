@@ -1,5 +1,7 @@
 # FlashClick - Configurable Flash and Sound Program
 
+![FlashClick logo](assets/flashclick_logo.svg)
+
 A simple Python 3 program that flashes an image and plays a clicking sound at a selected frequency from 1 to 240 Hz. The default is 40 Hz.
 
 > **Warning:** This program uses repeated sounds and flashing lights that may trigger seizures. Read [WARNING.md](WARNING.md) before using it.

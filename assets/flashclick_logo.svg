@@ -1,7 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <title>FlashClick logo</title>
   <rect width="256" height="256" rx="48" fill="#111111"/>
-  <circle cx="128" cy="128" r="92" fill="none" stroke="#00FF00" stroke-width="10" stroke-dasharray="4 14" stroke-linecap="round"/>
+  <g fill="#00C853" opacity="0.72">
+    <path d="M 128 128 L 219.10 115.20 A 92 92 0 0 1 219.10 140.80 Z"/>
+    <path d="M 128 128 L 213.30 162.46 A 92 92 0 0 1 200.50 184.64 Z"/>
+    <path d="M 128 128 L 184.64 200.50 A 92 92 0 0 1 162.46 213.30 Z"/>
+    <path d="M 128 128 L 140.80 219.10 A 92 92 0 0 1 115.20 219.10 Z"/>
+    <path d="M 128 128 L 93.54 213.30 A 92 92 0 0 1 71.36 200.50 Z"/>
+    <path d="M 128 128 L 55.50 184.64 A 92 92 0 0 1 42.70 162.46 Z"/>
+    <path d="M 128 128 L 36.90 140.80 A 92 92 0 0 1 36.90 115.20 Z"/>
+    <path d="M 128 128 L 42.70 93.54 A 92 92 0 0 1 55.50 71.36 Z"/>
+    <path d="M 128 128 L 71.36 55.50 A 92 92 0 0 1 93.54 42.70 Z"/>
+    <path d="M 128 128 L 115.20 36.90 A 92 92 0 0 1 140.80 36.90 Z"/>
+    <path d="M 128 128 L 162.46 42.70 A 92 92 0 0 1 184.64 55.50 Z"/>
+    <path d="M 128 128 L 200.50 71.36 A 92 92 0 0 1 213.30 93.54 Z"/>
+  </g>
   <polygon points="146,36 80,140 118,140 102,220 176,108 136,108" fill="#FFE600"/>
   <path d="M196 96 A44 44 0 0 1 196 160" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
   <path d="M214 76 A68 68 0 0 1 214 180" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
