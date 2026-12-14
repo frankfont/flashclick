@@ -1,5 +1,7 @@
 # FlashClick - Quick Start Guide
 
+Choose a frequency from 1 to 240 Hz using `--hz`, `-f`, or the startup prompt. Pressing Enter at the prompt selects the 40 Hz default.
+
 ## Fastest Way to Get Started
 
 ```bash
@@ -36,7 +38,7 @@ Just type the number and press Enter!
 ./flashclick.sh --hz 100 --fullscreen
 
 # LED matrix with low-pitched sound in maximized window
-./flashclick.sh --image leds_3x3.svg --sound low_click.wav --maximize
+./flashclick.sh --image leds_red_3x3.svg --sound low_click.wav --maximize
 
 # Happy face with low-pitched click and smooth duty cycle
 ./flashclick.sh --image happy_face.svg --sound low_click.wav --duty-cycle 0.9
@@ -45,7 +47,7 @@ Just type the number and press Enter!
 ./flashclick.sh --image ~/my_images/my_pic.svg --sound ~/my_sounds/beep.wav --duration 10
 
 # High frequency test (200Hz with LED matrix for 5 seconds in fullscreen)
-./flashclick.sh --image leds_3x3.svg --hz 200 --duration 5 --fullscreen
+./flashclick.sh --image leds_red_3x3.svg --hz 200 --duration 5 --fullscreen
 
 # Dramatic 50% flashing effect with low click in maximized window
 ./flashclick.sh --hz 40 --duty-cycle 0.5 --sound low_click.wav --maximize
@@ -57,17 +59,24 @@ When you run `./flashclick.sh` with minimal arguments, you'll see prompts:
 
 ```
 flashclick.py version 1.0.0
-Enter frequency in Hz (1-240, default 40):
+Enter frequency in Hz (1-240, default 40): 60
 
-WARNING: This program flashes images and plays sounds at 40 Hz.
+WARNING: This program flashes images and plays sounds at 60 Hz.
 Do not use it if you or someone nearby is at risk of seizures.
 Press Y and Enter to acknowledge and continue; any other response exits: Y
 
 Multiple SVG images available:
   1. happy_face.svg
-  2. leds_3x3.svg
+  2. leds_blue_3x3.svg
+  3. leds_blue_9x9.svg
+  4. leds_green_3x3.svg
+  5. leds_green_9x9.svg
+  6. leds_red_3x3.svg
+  7. leds_red_9x9.svg
+  8. leds_yellow_3x3.svg
+  9. leds_yellow_9x9.svg
 
-Select image (1-2): 1
+Select image (1-9): 1
 
 Multiple sound files available:
   1. click.wav
@@ -90,7 +99,7 @@ Select display mode (1-3): 2
 | Option | Short | Long | Example | Description |
 |--------|-------|------|---------|-------------|
 | Frequency | `-f` | `--hz` | `--hz 60` | Flash frequency in Hz (1-240); prompted if omitted, Enter defaults to 40 |
-| Image | `-i` | `--image` | `--image leds_3x3.svg` | Filename or path; bare filename uses assets/images/ |
+| Image | `-i` | `--image` | `--image leds_red_3x3.svg` | Filename or path; bare filename uses assets/images/ |
 | Sound | `-s` | `--sound` | `--sound low_click.wav` | Filename or path; bare filename uses assets/sounds/ |
 | Duty Cycle | `-dc` | `--duty-cycle` | `--duty-cycle 0.8` | On/off ratio (0.01-0.99, default 0.8) |
 | Maximize | `-m` | `--maximize` | `--maximize` | Maximize window (~90% of screen, resizable) |
@@ -126,7 +135,7 @@ Three ways to display FlashClick:
 ```bash
 # Just filename - looks in assets/images/ or assets/sounds/ automatically
 ./flashclick.sh --image happy_face.svg
-./flashclick.sh --image leds_3x3.svg
+./flashclick.sh --image leds_red_3x3.svg
 ./flashclick.sh --sound click.wav
 ./flashclick.sh --sound low_click.wav
 
@@ -143,7 +152,7 @@ No need to type the full path for built-in assets - just the filename!
 
 ### Images
 - `happy_face.svg` - Friendly yellow happy face
-- `leds_3x3.svg` - 3×3 matrix of bright red circles
+- `leds_red_3x3.svg` - 3×3 matrix of bright red circles
 - `leds_yellow_3x3.svg` - 3×3 matrix of bright yellow circles
 - `leds_green_3x3.svg` - 3×3 matrix of bright green circles
 - `leds_blue_3x3.svg` - 3×3 matrix of bright blue circles

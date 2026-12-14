@@ -1,6 +1,6 @@
-# FlashClick - Simple 40Hz Exposure Program
+# FlashClick - Configurable Flash and Sound Program
 
-A simple Python 3 program that flashes an image and plays a clicking sound at a specified frequency (default 40Hz).
+A simple Python 3 program that flashes an image and plays a clicking sound at a selected frequency from 1 to 240 Hz. The default is 40 Hz.
 
 > **Warning:** This program uses repeated sounds and flashing lights that may trigger seizures. Read [WARNING.md](WARNING.md) before using it.
 
@@ -14,12 +14,12 @@ Before starting the display or sound, the program shows a warning with the selec
 
 ## Features
 
-- **Configurable frequency**: Default 40Hz, adjustable from 1-240Hz
+- **Configurable frequency**: Choose 1–240 Hz; 40 Hz is the default
 - **Adjustable duty cycle**: Clean flashing (default 80% on, 20% off for smooth visuals)
 - **Pre-rendered graphics**: Image cached at startup, no resampling artifacts
 - **Custom images**: Use any SVG, PNG, JPG, or other image format
 - **Custom sounds**: Choose from multiple audio files or provide your own
-- **Built-in assets**: Happy face and 3x3 LED matrix SVGs with high and low click sounds
+- **Built-in assets**: Happy face and colored 3×3 and 9×9 LED matrix SVGs with high and low click sounds
 - **Interactive prompting**: Prompts for frequency, images, sounds, and display mode
 - **Flexible window modes**: Standard, maximized, or fullscreen display
 - **Resizable window**: Adjust window size dynamically, image auto-scales
@@ -39,7 +39,7 @@ chmod +x flashclick.sh
 # Interactive startup - prompts you to choose frequency, image, sound, and display mode!
 ./flashclick.sh
 
-# Custom frequency (60Hz) - still shows interactive prompts
+# Select 60 Hz (still shows image, sound, and display prompts)
 ./flashclick.sh --hz 60
 
 # Skip selection prompts by specifying options (the warning remains)
@@ -139,17 +139,24 @@ When you run `./flashclick.sh` without specifying frequency, image, sound, or di
 
 ```
 flashclick.py version 1.0.0
-Enter frequency in Hz (1-240, default 40):
+Enter frequency in Hz (1-240, default 40): 60
 
-WARNING: This program flashes images and plays sounds at 40 Hz.
+WARNING: This program flashes images and plays sounds at 60 Hz.
 Do not use it if you or someone nearby is at risk of seizures.
 Press Y and Enter to acknowledge and continue; any other response exits: Y
 
 Multiple SVG images available:
   1. happy_face.svg
-  2. leds_3x3.svg
+  2. leds_blue_3x3.svg
+  3. leds_blue_9x9.svg
+  4. leds_green_3x3.svg
+  5. leds_green_9x9.svg
+  6. leds_red_3x3.svg
+  7. leds_red_9x9.svg
+  8. leds_yellow_3x3.svg
+  9. leds_yellow_9x9.svg
 
-Select image (1-2): 2
+Select image (1-9): 6
 
 Multiple sound files available:
   1. click.wav
@@ -197,7 +204,7 @@ Both `--image` and `--sound` use smart path resolution:
 
 ### Images (in `assets/images/`)
 - `happy_face.svg` - Friendly yellow happy face (default)
-- `leds_3x3.svg` - 3×3 matrix of bright red circles
+- `leds_red_3x3.svg` - 3×3 matrix of bright red circles
 - `leds_yellow_3x3.svg` - 3×3 matrix of bright yellow circles
 - `leds_green_3x3.svg` - 3×3 matrix of bright green circles
 - `leds_blue_3x3.svg` - 3×3 matrix of bright blue circles
@@ -214,7 +221,7 @@ Both `--image` and `--sound` use smart path resolution:
 
 ## Understanding Duty Cycle
 
-Duty cycle controls the on/off ratio:
+Duty cycle controls the on/off ratio. For example, at a requested frequency of 40 Hz:
 - **0.5 (50%)**: Image on 12.5ms, off 12.5ms at 40Hz (very flickery)
 - **0.8 (80%)**: Image on 20ms, off 5ms at 40Hz (default - clean and smooth) ⭐
 - **0.9 (90%)**: Image on 22.5ms, off 2.5ms at 40Hz (even smoother, brief flashes)
@@ -235,21 +242,33 @@ Examples:
 ## Project Structure
 
 ```
-simple/
-├── flashclick.py          # Main program
-├── flashclick.sh          # Launcher script (manages venv automatically)
-├── generate_assets.py     # Asset generation script
-├── requirements.txt       # Python dependencies
-├── README.md             # This file
-├── plan.1.md             # Implementation plan
-├── goals.1.md            # Original goals
+flashclick/
+├── flashclick.py                 # Main program
+├── flashclick.sh                 # Launcher and virtual environment setup
+├── generate_assets.py            # Generates the happy face and click sounds
+├── requirements.txt              # Python dependencies
+├── README.md                     # This guide
+├── QUICKSTART.md                 # Quick-start guide
+├── WARNING.md                    # Safety warning
+├── POSSIBLE_BENEFITS.md          # Background on 40 Hz research
+├── LICENSE                       # License
+├── .gitignore                    # Git exclusions
+├── tests/
+│   └── test_startup_warning.py   # Startup and warning tests
 └── assets/
-    ├── images/           # SVG and image files
-    │   ├── happy_face.svg    # Default happy face image
-    │   └── leds_3x3.svg      # 3x3 red LED matrix
-    └── sounds/           # Audio files
-        ├── click.wav         # High-pitched click sound
-        └── low_click.wav     # Low-pitched click sound
+    ├── images/
+    │   ├── happy_face.svg
+    │   ├── leds_blue_3x3.svg
+    │   ├── leds_blue_9x9.svg
+    │   ├── leds_green_3x3.svg
+    │   ├── leds_green_9x9.svg
+    │   ├── leds_red_3x3.svg
+    │   ├── leds_red_9x9.svg
+    │   ├── leds_yellow_3x3.svg
+    │   └── leds_yellow_9x9.svg
+    └── sounds/
+        ├── click.wav
+        └── low_click.wav
 ```
 
 ## How It Works
@@ -257,7 +276,7 @@ simple/
 1. **Display**: Image displays for the "on" portion of the duty cycle, black screen for "off"
 2. **Audio**: Click sound plays at the start of each flash cycle
 3. **Rendering**: Image is pre-scaled and cached at startup, ensuring zero resampling artifacts
-4. **Timing**: Precise frequency control via Pygame's clock system
+4. **Timing**: Pygame's clock controls the requested frequency; actual timing depends on the system and display
 5. **Asset Organization**: Images in `assets/images/`, sounds in `assets/sounds/`
 6. **Path Resolution**: Bare filenames auto-resolve to `assets/SUBDIR/filename`
 7. **Sound Selection**: Prompts for sound if multiple available, just like images
