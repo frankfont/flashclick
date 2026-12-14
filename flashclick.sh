@@ -6,7 +6,8 @@
 # installs dependencies, and runs flashclick.py with all provided arguments.
 #
 # Usage:
-#   ./flashclick.sh [--hz HZ] [--image PATH] [--sound PATH] [--fullscreen] [--duration SECONDS]
+#   ./flashclick.sh [--mode active|passive] [--hz HZ] [--image PATH] [--sound PATH] [--fullscreen]
+#   ./flashclick.sh --learn [LESSON]
 #
 # Examples:
 #   ./flashclick.sh                              # Default 40Hz
@@ -14,6 +15,7 @@
 #   ./flashclick.sh --image custom.svg           # Custom image
 #   ./flashclick.sh --sound low_click.wav        # Custom sound
 #   ./flashclick.sh --hz 100 --fullscreen        # 100Hz fullscreen
+#   ./flashclick.sh --learn arithmetic/add       # Learning quiz
 #
 # Created by Frank Font 2026
 #

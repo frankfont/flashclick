@@ -1,0 +1,12 @@
+{
+    "Title": "Adding Numbers",
+    "Description": "Practice addition of numbers",
+    "setup": {
+        "module": "Math", 
+        "setup": {
+            "topic": "addition",
+            "number_of_questions": "ASK",
+            "style": "ASK"
+        }    
+    }
+}

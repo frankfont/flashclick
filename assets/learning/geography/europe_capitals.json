@@ -1,0 +1,190 @@
+{
+    "Title": "European Capitals",
+    "Description": "Practice capitals of European countries (UN M49)",
+    "setup": {
+        "module": "CustomQuestions", 
+        "setup": {
+            "Question format": "The capital of {country} is:",
+            "number_of_questions": "ASK",
+            "style": "ASK",
+            "data": [
+                {
+                    "country": "France",
+                    "capital": "Paris"
+                },
+                {
+                    "country": "Germany",
+                    "capital": "Berlin"
+                },
+                {
+                    "country": "Albania",
+                    "capital": "Tirana"
+                },
+                {
+                    "country": "Andorra",
+                    "capital": "Andorra la Vella"
+                },
+                {
+                    "country": "Austria",
+                    "capital": "Vienna"
+                },
+                {
+                    "country": "Belarus",
+                    "capital": "Minsk"
+                },
+                {
+                    "country": "Belgium",
+                    "capital": "Brussels"
+                },
+                {
+                    "country": "Bosnia and Herzegovina",
+                    "capital": "Sarajevo"
+                },
+                {
+                    "country": "Bulgaria",
+                    "capital": "Sofia"
+                },
+                {
+                    "country": "Croatia",
+                    "capital": "Zagreb"
+                },
+                {
+                    "country": "Czechia",
+                    "capital": "Prague"
+                },
+                {
+                    "country": "Denmark",
+                    "capital": "Copenhagen"
+                },
+                {
+                    "country": "Estonia",
+                    "capital": "Tallinn"
+                },
+                {
+                    "country": "Finland",
+                    "capital": "Helsinki"
+                },
+                {
+                    "country": "Greece",
+                    "capital": "Athens"
+                },
+                {
+                    "country": "Holy See",
+                    "capital": "Vatican City"
+                },
+                {
+                    "country": "Hungary",
+                    "capital": "Budapest"
+                },
+                {
+                    "country": "Iceland",
+                    "capital": "Reykjavik"
+                },
+                {
+                    "country": "Ireland",
+                    "capital": "Dublin"
+                },
+                {
+                    "country": "Italy",
+                    "capital": "Rome"
+                },
+                {
+                    "country": "Latvia",
+                    "capital": "Riga"
+                },
+                {
+                    "country": "Liechtenstein",
+                    "capital": "Vaduz"
+                },
+                {
+                    "country": "Lithuania",
+                    "capital": "Vilnius"
+                },
+                {
+                    "country": "Luxembourg",
+                    "capital": "Luxembourg"
+                },
+                {
+                    "country": "Malta",
+                    "capital": "Valletta"
+                },
+                {
+                    "country": "Moldova",
+                    "capital": "Chisinau"
+                },
+                {
+                    "country": "Monaco",
+                    "capital": "Monaco"
+                },
+                {
+                    "country": "Montenegro",
+                    "capital": "Podgorica"
+                },
+                {
+                    "country": "Netherlands",
+                    "capital": "Amsterdam"
+                },
+                {
+                    "country": "North Macedonia",
+                    "capital": "Skopje"
+                },
+                {
+                    "country": "Norway",
+                    "capital": "Oslo"
+                },
+                {
+                    "country": "Poland",
+                    "capital": "Warsaw"
+                },
+                {
+                    "country": "Portugal",
+                    "capital": "Lisbon"
+                },
+                {
+                    "country": "Romania",
+                    "capital": "Bucharest"
+                },
+                {
+                    "country": "Russia",
+                    "capital": "Moscow"
+                },
+                {
+                    "country": "San Marino",
+                    "capital": "San Marino"
+                },
+                {
+                    "country": "Serbia",
+                    "capital": "Belgrade"
+                },
+                {
+                    "country": "Slovakia",
+                    "capital": "Bratislava"
+                },
+                {
+                    "country": "Slovenia",
+                    "capital": "Ljubljana"
+                },
+                {
+                    "country": "Spain",
+                    "capital": "Madrid"
+                },
+                {
+                    "country": "Sweden",
+                    "capital": "Stockholm"
+                },
+                {
+                    "country": "Switzerland",
+                    "capital": "Bern"
+                },
+                {
+                    "country": "Ukraine",
+                    "capital": "Kyiv"
+                },
+                {
+                    "country": "United Kingdom",
+                    "capital": "London"
+                }
+            ]
+        }    
+    }
+}

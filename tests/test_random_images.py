@@ -47,7 +47,7 @@ class RandomImageTests(unittest.TestCase):
     def test_random_interval_is_passed_to_application(self):
         for args, expected in ((["-r"], 10), (["-r", "--random-interval", "2.5"], 2.5)):
             with self.subTest(args=args):
-                with patch("sys.argv", ["flashclick.py", "--hz", "40", "-s", "s.wav", "-m", *args]), \
+                with patch("sys.argv", ["flashclick.py", "--mode", "passive", "--hz", "40", "-s", "s.wav", "-m", *args]), \
                         patch("builtins.input", return_value="y"), \
                         patch.object(flashclick, "FlashClick") as app, \
                         patch("sys.stdout"):
@@ -57,7 +57,7 @@ class RandomImageTests(unittest.TestCase):
     def run_menu(self, offset):
         """Pick the random option `offset` places after the last image; return (printed, kwargs)."""
         count = len(list(IMAGES_DIR.rglob("*.svg")))
-        with patch("sys.argv", ["flashclick.py", "--hz", "40", "-s", "s.wav", "-m"]), \
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive", "--hz", "40", "-s", "s.wav", "-m"]), \
                 patch("builtins.input", side_effect=["y", str(count + offset)]), \
                 patch.object(flashclick, "FlashClick") as app, \
                 patch("sys.stdout") as out:
@@ -88,7 +88,7 @@ class RandomImageTests(unittest.TestCase):
         self.assertTrue(all("assets/images/words/" in f for f in files))
 
     def test_numbered_image_choice_keeps_random_mode_off(self):
-        with patch("sys.argv", ["flashclick.py", "--hz", "40", "-s", "s.wav", "-m"]), \
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive", "--hz", "40", "-s", "s.wav", "-m"]), \
                 patch("builtins.input", side_effect=["y", "1"]), \
                 patch.object(flashclick, "FlashClick") as app, \
                 patch("sys.stdout"):
@@ -97,7 +97,7 @@ class RandomImageTests(unittest.TestCase):
         self.assertTrue(app.call_args.kwargs["image_path"].endswith(".svg"))
 
     def assert_cli_error(self, *args):
-        with patch("sys.argv", ["flashclick.py", *args]), patch("sys.stderr"):
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive", *args]), patch("sys.stderr"):
             with self.assertRaises(SystemExit) as error:
                 flashclick.main()
         self.assertEqual(error.exception.code, 2)

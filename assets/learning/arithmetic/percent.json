@@ -1,0 +1,12 @@
+{
+    "Title": "Calculating Percentages",
+    "Description": "Practice percentage calculations",
+    "setup": {
+        "module": "Math", 
+        "setup": {
+            "topic": "percentage",
+            "number_of_questions": "ASK",
+            "style": "ASK"
+        }    
+    }
+}

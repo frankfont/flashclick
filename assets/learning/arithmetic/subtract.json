@@ -1,0 +1,12 @@
+{
+    "Title": "Subtracting Numbers",
+    "Description": "Practice subtraction of numbers",
+    "setup": {
+        "module": "Math", 
+        "setup": {
+            "topic": "subtraction",
+            "number_of_questions": "ASK",
+            "style": "ASK"
+        }    
+    }
+}

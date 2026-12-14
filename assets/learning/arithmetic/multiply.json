@@ -1,0 +1,12 @@
+{
+    "Title": "Multiplying Numbers",
+    "Description": "Practice multiplication of numbers",
+    "setup": {
+        "module": "Math", 
+        "setup": {
+            "topic": "multiplication",
+            "number_of_questions": "ASK",
+            "style": "ASK"
+        }    
+    }
+}

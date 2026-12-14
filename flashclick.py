@@ -10,17 +10,448 @@ WARNING: Do not use this program if you or someone nearby is at risk of seizures
 """
 
 import argparse
+import importlib
+import json
 import os
 import random
+import re
 import sys
+import time
 import pygame
 from pathlib import Path
 
+from modules.learning.base import LearningModule, LearningQuestion
 
-VERSION = "1.1.0"
+
+VERSION = "1.2.0"
 DEFAULT_FREQUENCY = 40
 DEFAULT_RANDOM_IMAGE_INTERVAL = 10  # Seconds between image changes in random image mode
 IMAGE_EXTENSIONS = (".svg", ".png", ".jpg", ".jpeg", ".gif", ".bmp")
+LEARNING_STYLES = {
+    "multiple_choice": "Multiple choice",
+    "typed_answer": "Type an answer",
+}
+
+
+def _read_prompt(prompt):
+    try:
+        return input(prompt).strip()
+    except EOFError as error:
+        raise ValueError("Input is required to continue.") from error
+
+
+def _list_learning_lessons():
+    learning_dir = Path(__file__).parent / "assets" / "learning"
+    return learning_dir, sorted(learning_dir.rglob("*.json"))
+
+
+def _select_learning_lesson(lesson_name):
+    learning_dir, lesson_paths = _list_learning_lessons()
+    if not lesson_paths:
+        raise ValueError("No learning lessons were found in assets/learning/.")
+
+    if lesson_name is None or lesson_name == "":
+        print("\nAvailable learning lessons:")
+        for index, path in enumerate(lesson_paths, 1):
+            print("  {}. {}".format(index, path.relative_to(learning_dir).as_posix()))
+        while True:
+            choice = _read_prompt("Select lesson (1-{}): ".format(len(lesson_paths)))
+            try:
+                choice_index = int(choice) - 1
+            except ValueError:
+                print("Please enter a lesson number.")
+                continue
+            if 0 <= choice_index < len(lesson_paths):
+                return lesson_paths[choice_index]
+            print("Please enter a number between 1 and {}.".format(len(lesson_paths)))
+
+    requested = str(lesson_name).replace("\\", "/")
+    if requested.startswith("./"):
+        requested = requested[2:]
+    if requested.startswith("assets/learning/"):
+        requested = requested[len("assets/learning/"):]
+    if requested.endswith(".json"):
+        requested_without_suffix = requested[:-5]
+    else:
+        requested_without_suffix = requested
+
+    matches = []
+    for path in lesson_paths:
+        relative = path.relative_to(learning_dir).as_posix()
+        if requested in (relative, path.name) or requested_without_suffix in (
+                relative[:-5], path.stem):
+            matches.append(path)
+
+    if len(matches) == 1:
+        return matches[0]
+    if len(matches) > 1:
+        raise ValueError(
+            "Lesson name {!r} is ambiguous; use a path relative to assets/learning/."
+            .format(lesson_name)
+        )
+    raise ValueError(
+        "Learning lesson {!r} was not found under assets/learning/."
+        .format(lesson_name)
+    )
+
+
+def _load_learning_config(lesson_path):
+    with lesson_path.open(encoding="utf-8") as lesson_file:
+        config = json.load(lesson_file)
+    if not isinstance(config, dict):
+        raise ValueError("A learning lesson must contain a JSON object.")
+
+    setup = config.get("setup")
+    if not isinstance(setup, dict):
+        raise ValueError("Learning lesson {!r} is missing its setup object.".format(lesson_path))
+    module_name = setup.get("module")
+    if not isinstance(module_name, str) or not module_name.isidentifier():
+        raise ValueError("The lesson setup must name a valid learning module class.")
+    module_settings = setup.get("setup", {})
+    if not isinstance(module_settings, dict):
+        raise ValueError("The lesson module setup must be a JSON object.")
+
+    return {
+        "title": str(config.get("Title", lesson_path.stem)),
+        "description": str(config.get("Description", "")),
+        "module_name": module_name,
+        "module_settings": module_settings,
+    }
+
+
+def _get_question_count(value):
+    if isinstance(value, str) and value.upper() == "ASK":
+        while True:
+            answer = _read_prompt("Number of questions (default 5): ")
+            if not answer:
+                return 5
+            try:
+                count = int(answer)
+            except ValueError:
+                print("Please enter a positive whole number.")
+                continue
+            if count > 0:
+                return count
+            print("Please enter a positive whole number.")
+
+    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+        return value
+    if isinstance(value, str) and value.isdigit() and int(value) > 0:
+        return int(value)
+    raise ValueError("number_of_questions must be a positive integer or 'ASK'.")
+
+
+def _get_question_style(value):
+    if isinstance(value, str) and value.upper() == "ASK":
+        print("\nQuestion style:")
+        print("  1. Multiple choice")
+        print("  2. Type an answer")
+        while True:
+            choice = _read_prompt("Select question style (1-2): ")
+            if choice == "1":
+                return "multiple_choice"
+            if choice == "2":
+                return "typed_answer"
+            print("Please enter 1 or 2.")
+
+    if not isinstance(value, str):
+        raise ValueError("style must be 'multiple_choice', 'typed_answer', or 'ASK'.")
+    normalized = value.strip().lower().replace(" ", "_")
+    if normalized not in LEARNING_STYLES:
+        raise ValueError(
+            "Unsupported learning style {!r}; use multiple_choice, typed_answer, or ASK."
+            .format(value)
+        )
+    return normalized
+
+
+def _get_timed_results(value):
+    if isinstance(value, str) and value.upper() == "ASK":
+        while True:
+            answer = _read_prompt("Show timed results? [Y/n]: ").lower()
+            if answer in ("", "y", "yes"):
+                return True
+            if answer in ("n", "no"):
+                return False
+            print("Please enter Y or N.")
+    if isinstance(value, bool):
+        return value
+    raise ValueError("timed_results must be true, false, or 'ASK'.")
+
+
+def _module_file_name(class_name):
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", class_name).lower()
+
+
+def _load_learning_module(module_name, topic, settings):
+    module_file_name = _module_file_name(module_name)
+    plugin_module = importlib.import_module(
+        "modules.learning.{}".format(module_file_name)
+    )
+    plugin_class = getattr(plugin_module, module_name, None)
+    if (not isinstance(plugin_class, type)
+            or not issubclass(plugin_class, LearningModule)):
+        raise ValueError(
+            "Plugin {}.py must define {} as a LearningModule subclass."
+            .format(module_file_name, module_name)
+        )
+    return plugin_class(topic=topic, settings=settings)
+
+
+class LearningQuiz:
+    def __init__(self, title, description, module, question_count, style,
+                 frequency=DEFAULT_FREQUENCY, duty_cycle=0.8, sound_path=None,
+                 duration=None, fullscreen=False, maximize=False, timed_results=True):
+        self.title = title
+        self.description = description
+        self.module = module
+        self.question_count = question_count
+        self.style = style
+        self.timed_results = timed_results
+        self.frequency = frequency
+        self.duty_cycle = duty_cycle
+        self.duration = duration
+        self.question_number = 1
+        self.score = 0
+        self.feedback = None
+        self.answer_text = ""
+        self.completed = False
+        self.quiz_started_at = None
+        self.question_started_at = None
+        self.total_quiz_time = None
+        self.correct_answer_time = 0.0
+        self.wrong_answer_time = 0.0
+        self.question = self._next_question()
+
+        pygame.mixer.init()
+        if sound_path is None:
+            sound_path = FlashClick._get_default_sound()
+        else:
+            sound_path = FlashClick._resolve_asset_path(sound_path, "sounds")
+        if not os.path.exists(sound_path):
+            raise ValueError("Click sound not found at {}".format(sound_path))
+        try:
+            self.click_sound = pygame.mixer.Sound(sound_path)
+        except pygame.error as error:
+            raise ValueError("Could not load click sound: {}".format(error))
+
+        os.environ["SDL_RENDER_VSYNC"] = "1"
+        pygame.display.init()
+        pygame.font.init()
+        flags = pygame.HWSURFACE if hasattr(pygame, "HWSURFACE") else 0
+        if fullscreen:
+            self.screen = pygame.display.set_mode((0, 0), flags | pygame.FULLSCREEN)
+        elif maximize:
+            info = pygame.display.Info()
+            size = (int(info.current_w * 0.9), int(info.current_h * 0.9))
+            self.screen = pygame.display.set_mode(size, flags | pygame.RESIZABLE)
+        else:
+            self.screen = pygame.display.set_mode((800, 600), flags | pygame.RESIZABLE)
+        pygame.display.set_caption("FlashClick Learning - {}".format(title))
+        pygame.display.set_allow_screensaver(False)
+
+        self.title_font = pygame.font.Font(None, 44)
+        self.question_font = pygame.font.Font(None, 56)
+        self.body_font = pygame.font.Font(None, 36)
+        self.small_font = pygame.font.Font(None, 26)
+        self.clock = pygame.time.Clock()
+        self.cycle_time = 1.0 / frequency
+        self.on_time = self.cycle_time * duty_cycle
+        self.off_time = self.cycle_time * (1.0 - duty_cycle)
+        self.on_state = True
+        self.start_time = pygame.time.get_ticks() / 1000.0
+        self.state_start_time = self.start_time
+
+    def _next_question(self):
+        question = self.module.next_question()
+        if not isinstance(question, LearningQuestion):
+            raise TypeError("Learning modules must return a LearningQuestion.")
+        if not question.prompt.strip() or not question.answer.strip():
+            raise ValueError("Learning questions need a prompt and an answer.")
+        if self.style == "multiple_choice":
+            if (len(question.choices) < 2 or len(question.choices) > 4
+                    or question.answer not in question.choices):
+                raise ValueError(
+                    "Multiple-choice questions need two to four choices, including the answer. "
+                    "CustomQuestions lessons require at least two distinct answers."
+                )
+        return question
+
+    def _submit_answer(self, answer):
+        correct = answer.strip().casefold() == self.question.answer.strip().casefold()
+        if self.timed_results:
+            now = time.monotonic()
+            elapsed = now - self.question_started_at
+            if correct:
+                self.correct_answer_time += elapsed
+            else:
+                self.wrong_answer_time += elapsed
+            if self.question_number == self.question_count:
+                self.total_quiz_time = now - self.quiz_started_at
+        if correct:
+            self.score += 1
+        self.feedback = correct
+
+    def _advance(self):
+        if self.question_number >= self.question_count:
+            self.completed = True
+            return
+        self.question_number += 1
+        self.answer_text = ""
+        self.feedback = None
+        self.question = self._next_question()
+        if self.timed_results:
+            self.question_started_at = time.monotonic()
+
+    def _handle_key(self, key, text=""):
+        if key == pygame.K_ESCAPE:
+            return False
+        if self.completed:
+            return True
+        if self.feedback is not None:
+            if key in (pygame.K_RETURN, pygame.K_SPACE):
+                self._advance()
+            return True
+
+        if self.style == "multiple_choice":
+            choice_keys = (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4)
+            keypad_keys = (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4)
+            keys = choice_keys + keypad_keys
+            if key in keys:
+                choice_index = keys.index(key) % 4
+                if choice_index < len(self.question.choices):
+                    self._submit_answer(self.question.choices[choice_index])
+        elif key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            if self.answer_text.strip():
+                self._submit_answer(self.answer_text)
+        elif key == pygame.K_BACKSPACE:
+            self.answer_text = self.answer_text[:-1]
+        elif text and text.isprintable():
+            self.answer_text += text
+        return True
+
+    def run(self):
+        if self.timed_results:
+            self.quiz_started_at = time.monotonic()
+            self.question_started_at = self.quiz_started_at
+        running = True
+        while running:
+            current_time = pygame.time.get_ticks() / 1000.0
+            elapsed_total = current_time - self.start_time
+            if self.duration and elapsed_total > self.duration:
+                break
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    running = False
+                elif event.type == pygame.KEYDOWN:
+                    running = self._handle_key(event.key, getattr(event, "unicode", ""))
+                elif event.type == pygame.VIDEORESIZE:
+                    self.screen = pygame.display.set_mode(event.size, pygame.RESIZABLE)
+            self._update_flash(current_time)
+            self.render()
+            self.clock.tick(self.frequency * 2)
+
+    def _update_flash(self, current_time):
+        elapsed_in_phase = current_time - self.state_start_time
+        phase_duration = self.on_time if self.on_state else self.off_time
+        if elapsed_in_phase >= phase_duration:
+            self.on_state = not self.on_state
+            self.state_start_time = current_time
+            if self.on_state:
+                self.click_sound.play()
+
+    def _draw_centered(self, text, font, color, y):
+        rendered = font.render(text, True, color)
+        rect = rendered.get_rect(center=(self.screen.get_width() // 2, y))
+        self.screen.blit(rendered, rect)
+
+    def render(self):
+        if not self.on_state:
+            self.screen.fill((0, 0, 0))
+            pygame.display.flip()
+            return
+
+        self.screen.fill((17, 17, 17))
+        self._draw_centered(self.title, self.title_font, (255, 255, 255), 48)
+        if self.description:
+            self._draw_centered(self.description, self.small_font, (190, 190, 190), 82)
+
+        if self.completed:
+            center_y = self.screen.get_height() // 2
+            self._draw_centered(
+                "Quiz complete: {} out of {} correct".format(self.score, self.question_count),
+                self.body_font, (255, 230, 0), center_y - 60 if self.timed_results else center_y
+            )
+            if self.timed_results:
+                wrong_count = self.question_count - self.score
+                correct_average = (
+                    "{:.2f} s".format(self.correct_answer_time / self.score)
+                    if self.score else "N/A"
+                )
+                wrong_average = (
+                    "{:.2f} s".format(self.wrong_answer_time / wrong_count)
+                    if wrong_count else "N/A"
+                )
+                for index, text in enumerate((
+                    "Total quiz time: {:.2f} s".format(self.total_quiz_time),
+                    "Average correct: {}".format(correct_average),
+                    "Average wrong: {}".format(wrong_average),
+                )):
+                    self._draw_centered(
+                        text, self.small_font, (220, 220, 220), center_y - 15 + index * 36
+                    )
+            self._draw_centered(
+                "Press ESC or close the window to exit.",
+                self.small_font, (220, 220, 220), center_y + (105 if self.timed_results else 54)
+            )
+        else:
+            self._draw_centered(
+                "Question {} of {}".format(self.question_number, self.question_count),
+                self.small_font, (0, 200, 83), 135
+            )
+            self._draw_centered(
+                self.question.prompt, self.question_font, (255, 255, 255), 225
+            )
+
+            if self.feedback is None and self.style == "multiple_choice":
+                for index, choice in enumerate(self.question.choices[:4]):
+                    self._draw_centered(
+                        "{}. {}".format(index + 1, choice),
+                        self.body_font, (255, 255, 255), 310 + index * 52
+                    )
+                instruction = "Press 1-{} to answer. ESC to quit.".format(
+                    min(len(self.question.choices), 4)
+                )
+            elif self.feedback is None:
+                self._draw_centered(
+                    "Your answer: {}".format(self.answer_text),
+                    self.body_font, (255, 255, 255), 330
+                )
+                instruction = "Type your answer and press ENTER. ESC to quit."
+            else:
+                if self.feedback:
+                    message = "Correct!"
+                    color = (0, 220, 100)
+                else:
+                    message = "Not quite. The answer is {}.".format(self.question.answer)
+                    color = (255, 110, 110)
+                self._draw_centered(message, self.body_font, color, 330)
+                if self.question.explanation:
+                    self._draw_centered(
+                        self.question.explanation, self.small_font,
+                        (210, 210, 210), 375
+                    )
+                instruction = "Press ENTER to continue."
+            self._draw_centered(
+                instruction, self.small_font, (190, 190, 190),
+                self.screen.get_height() - 42
+            )
+
+        pygame.display.flip()
+
+    def cleanup(self):
+        pygame.quit()
 
 
 class FlashClick:
@@ -114,7 +545,8 @@ class FlashClick:
         self.image_path = random.choice(candidates)
         self.image_surface = self.image_surfaces[self.image_path]
         
-    def _resolve_asset_path(self, filename, subdirectory):
+    @staticmethod
+    def _resolve_asset_path(filename, subdirectory):
         """
         Resolve asset path with smart defaults.
         
@@ -187,15 +619,17 @@ class FlashClick:
         # Fallback to prompting user
         return self._prompt_for_svg()
     
-    def _get_wav_files(self):
+    @staticmethod
+    def _get_wav_files():
         """Get list of WAV files in assets/sounds directory."""
         sounds_dir = Path(__file__).parent / "assets" / "sounds"
         wav_files = sorted(sounds_dir.glob("*.wav"))
         return [str(f) for f in wav_files]
     
-    def _prompt_for_sound(self):
+    @staticmethod
+    def _prompt_for_sound():
         """Prompt user to select a sound if multiple are available."""
-        wav_files = self._get_wav_files()
+        wav_files = FlashClick._get_wav_files()
         
         if not wav_files:
             print("Error: No WAV files found in assets/sounds/")
@@ -221,7 +655,8 @@ class FlashClick:
             except ValueError:
                 print(f"Please enter a valid number between 1 and {len(wav_files)}")
     
-    def _get_default_sound(self):
+    @staticmethod
+    def _get_default_sound():
         """Get path to default or user-selected sound."""
         default_path = str(Path(__file__).parent / "assets" / "sounds" / "click.wav")
         
@@ -230,7 +665,7 @@ class FlashClick:
             return default_path
         
         # Fallback to prompting user
-        return self._prompt_for_sound()
+        return FlashClick._prompt_for_sound()
     
     def _load_sound(self):
         """Load click sound from file."""
@@ -455,10 +890,131 @@ class FlashClick:
         pygame.quit()
 
 
+def _get_learning_frequency(frequency):
+    if frequency is None:
+        while True:
+            choice = _read_prompt(
+                "Enter frequency in Hz (1-240, default {}): ".format(DEFAULT_FREQUENCY)
+            )
+            if not choice:
+                frequency = DEFAULT_FREQUENCY
+                break
+            try:
+                frequency = int(choice)
+            except ValueError:
+                print("Please enter a whole number between 1 and 240.")
+                continue
+            if 1 <= frequency <= 240:
+                break
+            print("Please enter a frequency between 1 and 240 Hz.")
+    if frequency < 1 or frequency > 240:
+        raise ValueError("Frequency must be between 1 and 240 Hz (got {}).".format(frequency))
+    return frequency
+
+
+def _get_mode(mode):
+    if mode is not None:
+        return mode
+
+    print("\nSelect mode:")
+    print("  1. Active learning session")
+    print("  2. Passive FlashClick (images and sound)")
+    while True:
+        choice = _read_prompt("Choose active or passive (1-2): ").lower()
+        if choice in ("1", "active"):
+            return "active"
+        if choice in ("2", "passive"):
+            return "passive"
+        print("Please enter 1 for active or 2 for passive.")
+
+
+def _run_learning(args, parser):
+    conflicting_options = []
+    if args.image:
+        conflicting_options.append("--image")
+    if args.random_images:
+        conflicting_options.append("--random-images")
+    if args.random_interval is not None:
+        conflicting_options.append("--random-interval")
+    if conflicting_options:
+        parser.error(
+            "Active learning mode cannot be combined with image options: {}"
+            .format(", ".join(conflicting_options))
+        )
+
+    try:
+        lesson_path = _select_learning_lesson(args.learn)
+        config = _load_learning_config(lesson_path)
+        settings = config["module_settings"]
+        question_count = _get_question_count(settings.get("number_of_questions", "ASK"))
+        style = _get_question_style(settings.get("style", "ASK"))
+        timed_results = _get_timed_results(settings.get("timed_results", "ASK"))
+        module = _load_learning_module(
+            config["module_name"], lesson_path.stem, settings
+        )
+        frequency = _get_learning_frequency(args.hz)
+        duty_cycle = 0.8 if args.duty_cycle is None else args.duty_cycle
+        if not 0.01 <= duty_cycle <= 0.99:
+            raise ValueError(
+                "Duty cycle must be between 0.01 and 0.99 (got {})."
+                .format(duty_cycle)
+            )
+        print(
+            "\nWARNING: This program flashes learning questions and plays sounds "
+            "at {} Hz.".format(frequency)
+        )
+        print("Do not use it if you or someone nearby is at risk of seizures.")
+        confirmation = _read_prompt(
+            "Press Y and Enter to acknowledge and continue; any other response exits: "
+        )
+        if confirmation.lower() != "y":
+            print("Exiting without starting FlashClick.")
+            return
+
+        sound_path = (FlashClick._resolve_asset_path(args.sound, "sounds")
+                      if args.sound else FlashClick._prompt_for_sound())
+        fullscreen = args.fullscreen
+        maximize = args.maximize or not fullscreen
+
+        app = LearningQuiz(
+            title=config["title"],
+            description=config["description"],
+            module=module,
+            question_count=question_count,
+            style=style,
+            frequency=frequency,
+            duty_cycle=duty_cycle,
+            sound_path=sound_path,
+            duration=args.duration,
+            fullscreen=fullscreen,
+            maximize=maximize,
+            timed_results=timed_results,
+        )
+    except (AttributeError, ImportError, OSError, TypeError, ValueError) as error:
+        parser.error("Could not start learning mode: {}".format(error))
+
+    print("\nStarting learning lesson: {}".format(config["title"]))
+    try:
+        app.run()
+    finally:
+        app.cleanup()
+
+
 def main():
     print(f"flashclick.py version {VERSION}")
     parser = argparse.ArgumentParser(
-        description="Flash an image and play a clicking sound at a specified frequency."
+        description="Flash an image and play a clicking sound, or run a learning quiz."
+    )
+    parser.add_argument(
+        "-l", "--learn",
+        nargs="?",
+        const="",
+        help="Start active mode, optionally selecting a lesson (e.g. arithmetic/add)"
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("active", "passive"),
+        help="Select active learning or passive FlashClick mode (prompted if omitted)"
     )
     parser.add_argument(
         "-f", "--hz",
@@ -503,11 +1059,22 @@ def main():
     parser.add_argument(
         "-dc", "--duty-cycle",
         type=float,
-        default=0.8,
+        default=None,
         help="Duty cycle: fraction of time image is ON (range 0.01-0.99, default 0.8)"
     )
     
     args = parser.parse_args()
+
+    if args.learn is not None and args.mode == "passive":
+        parser.error("--learn cannot be combined with --mode passive")
+    try:
+        mode = "active" if args.learn is not None else _get_mode(args.mode)
+    except ValueError as error:
+        parser.error(str(error))
+
+    if mode == "active":
+        _run_learning(args, parser)
+        return
 
     if args.random_images and args.image:
         parser.error("--random-images cannot be combined with --image")
@@ -518,6 +1085,8 @@ def main():
             parser.error("--random-interval must be greater than 0 seconds")
     if args.random_interval is None:
         args.random_interval = DEFAULT_RANDOM_IMAGE_INTERVAL
+    if args.duty_cycle is None:
+        args.duty_cycle = 0.8
 
     if args.hz is None:
         while True:

@@ -1,0 +1,12 @@
+{
+    "Title": "Dividing Numbers",
+    "Description": "Practice division of numbers",
+    "setup": {
+        "module": "Math", 
+        "setup": {
+            "topic": "division",
+            "number_of_questions": "ASK",
+            "style": "ASK"
+        }    
+    }
+}

@@ -22,7 +22,7 @@ Before starting the display or sound, the program shows a warning with the selec
 - **Custom images**: Use any SVG, PNG, JPG, or other image format
 - **Custom sounds**: Choose from multiple audio files or provide your own
 - **Built-in assets**: Happy face and colored 3×3 and 9×9 LED matrix SVGs, inspirational text SVGs, with high and low click sounds
-- **Interactive prompting**: Prompts for frequency, images, sounds, and display mode
+- **Interactive prompting**: Prompts for active/passive mode, frequency, images, sounds, and display mode
 - **Flexible window modes**: Standard, maximized, or fullscreen display
 - **Resizable window**: Adjust window size dynamically, image auto-scales
 - **Random image mode**: With `--random-images`, switches to a randomly chosen image from `assets/images/` every 10 seconds (change with `--random-interval`)
@@ -39,17 +39,20 @@ The `flashclick.sh` script automatically creates and manages the virtual environ
 # Make it executable (first time only)
 chmod +x flashclick.sh
 
-# Interactive startup - prompts you to choose frequency, image, sound, and display mode!
+# Interactive startup - prompts you to choose active/passive mode and settings
 ./flashclick.sh
 
-# Select 60 Hz (still shows image, sound, and display prompts)
+# Select 60 Hz (asks for mode, then image/sound/display prompts in passive mode)
 ./flashclick.sh --hz 60
 
-# Skip selection prompts by specifying options (the warning remains)
-./flashclick.sh --hz 40 --image happy_face.svg --sound low_click.wav --maximize
+# Passive mode; skip selection prompts by specifying options (the warning remains)
+./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize
 
-# Fullscreen with custom image and sound (warning only)
-./flashclick.sh --hz 40 --image leds_red_3x3.svg --sound low_click.wav --fullscreen
+# Active learning mode; choose a lesson and flash the questions in a 90% window
+./flashclick.sh --mode active
+
+# Passive fullscreen with custom image and sound (warning only)
+./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --fullscreen
 
 # 10-second test run
 ./flashclick.sh --duration 10
@@ -103,7 +106,43 @@ python flashclick.py
 -fs, --fullscreen       Run in fullscreen mode
 -m, --maximize          Maximize window (ignored if fullscreen is enabled)
 -d, --duration SECONDS  Run for specified duration (default: infinite)
+--mode MODE             active learning or passive FlashClick (prompted if omitted)
+-l, --learn [LESSON]    Start active mode, optionally select a lesson
 ```
+
+## Learning Modules
+
+If you omit `--mode`, FlashClick asks whether to run **active** or **passive** mode. Passive mode keeps the existing image-selection, flashing, and sound experience. Active mode lets you choose a lesson and answer generated questions; the question, choices, and feedback flash with the click sound. Active mode opens in a window using about 90% of the screen by default.
+
+```bash
+./flashclick.sh --mode active
+./flashclick.sh --mode passive
+./flashclick.sh --learn arithmetic/add
+./flashclick.sh --learn assets/learning/arithmetic/divide.json --fullscreen
+```
+
+`--learn` is a shortcut for active mode. Omit its lesson name to choose from the JSON lessons in `assets/learning/`. A lesson's `setup.module` value selects a Python class from `modules/learning/`; the JSON filename stem is passed to the module as its topic. For example, `"module": "Math"` loads `modules/learning/math.py` and passes topics such as `add`, `subtract`, `multiply`, `divide`, or `percent`. `number_of_questions` can be a positive number or `"ASK"`; pressing Enter at the prompt selects 5. `style` can be `"multiple_choice"`, `"typed_answer"`, or `"ASK"` to choose at startup. The usual seizure warning and `--hz`, `--duty-cycle`, `--sound`, and `--duration` options apply; image-specific options cannot be combined with active mode.
+
+The setup also asks whether to show timed results (press Enter for yes). On completing a timed quiz, the results show total elapsed time through the final answer and average answer times for correct and incorrect questions. The total includes time spent on feedback between questions; the averages do not. An average is shown as `N/A` when there are no answers in that category. Set `timed_results` to `true`, `false`, or `"ASK"` in a lesson's module setup; omitted settings default to `"ASK"`.
+
+The `CustomQuestions` module uses lesson data such as `assets/learning/geography/europe_capitals.json`. Its `"Question format"` contains placeholders for question fields, and each `data` object must contain those fields plus exactly one other field, used as the answer. Values must be nonempty strings, and all records must use the same answer field. Questions are shuffled and all records are used before repeating. Multiple-choice lessons require at least two distinct answers; typed answers are case-insensitive.
+
+To add a module, create a Python file using the class name in snake case and subclass `LearningModule`. For this example, save the class in `modules/learning/history.py` and use `"module": "History"` in its lesson JSON:
+
+```python
+from modules.learning.base import LearningModule, LearningQuestion
+
+
+class History(LearningModule):
+    def next_question(self):
+        return LearningQuestion(
+            prompt="What year did the United States declare independence?",
+            answer="1776",
+            choices=("1776", "1789", "1812", "1865"),
+        )
+```
+
+The module receives `topic` and `settings` in its constructor and implements `next_question()`, returning a `LearningQuestion` with a prompt, answer, optional explanation, and (for multiple choice) two to four choices. Plugin Python code runs in the FlashClick process, so only use modules you trust. Learning mode also supports `--fullscreen` and `--maximize`.
 
 ## Window Modes
 
@@ -144,10 +183,15 @@ FlashClick supports three window display modes:
 
 ## Interactive Prompting at Startup
 
-When you run `./flashclick.sh` without specifying frequency, image, sound, or display mode, FlashClick will **interactively prompt you** to choose:
+When you run `./flashclick.sh` without specifying a mode, FlashClick first asks whether to start active learning or passive FlashClick. In passive mode, it then prompts for settings such as frequency, image, sound, and display mode:
 
 ```
 flashclick.py version 1.1.0
+Select mode:
+  1. Active learning session
+  2. Passive FlashClick (images and sound)
+Choose active or passive (1-2): 2
+
 Enter frequency in Hz (1-240, default 40): 60
 
 WARNING: This program flashes images and plays sounds at 60 Hz.
@@ -191,16 +235,18 @@ Select display mode (1-3): 2
 ```
 
 **How it works:**
+- If you omit `--mode`, choose active learning or passive FlashClick first
+- In active mode, choose a lesson, question count, and question style; prompts and answers flash with the click sound in a 90%-screen window
 - If you omit `--hz` or `-f`, enter a frequency or press Enter for 40 Hz
 - If you have multiple images, you'll be prompted to pick one, or choose a **RANDOM** option (listed last) to switch to a random image every 10 seconds: **RANDOM ANY** picks from images in any folder (same as `--random-images`), and **RANDOM &lt;folder&gt;** (e.g. `RANDOM leds`) picks only from that folder
 - If you have multiple sounds, you'll be prompted to pick one
-- You'll always be prompted for display mode (unless you use `-m` or `-fs` flags)
+- In passive mode, you'll be prompted for display mode (unless you use `-m` or `-fs` flags); active mode uses a 90%-screen window by default
 - Just type the number and press Enter!
 
 **To skip selection prompts:**
 Specify your choices via command-line parameters:
 ```bash
-./flashclick.sh --hz 40 --image leds_red_3x3.svg --sound low_click.wav --maximize
+./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --maximize
 ```
 
 ## Image and Sound Path Resolution

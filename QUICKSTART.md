@@ -1,6 +1,6 @@
 # FlashClick - Quick Start Guide
 
-Choose a frequency from 1 to 240 Hz using `--hz`, `-f`, or the startup prompt. Pressing Enter at the prompt selects the 40 Hz default.
+Choose active or passive mode at startup, then choose a frequency from 1 to 240 Hz using `--hz`, `-f`, or the startup prompt. Pressing Enter at the prompt selects the 40 Hz default.
 
 ## Fastest Way to Get Started
 
@@ -11,11 +11,12 @@ chmod +x flashclick.sh
 ```
 
 The program will interactively prompt you to:
-1. **Choose a frequency** (press Enter for 40 Hz)
-2. **Acknowledge the seizure warning** by typing Y and pressing Enter
-3. **Choose an image** (if multiple available)
-4. **Choose a sound** (if multiple available)
-5. **Choose a display mode** (Standard, Maximized, or Fullscreen)
+1. **Choose active or passive mode**
+2. In passive mode, **choose a frequency** (press Enter for 40 Hz)
+3. **Acknowledge the seizure warning** by typing Y and pressing Enter
+4. **Choose an image** (if multiple available)
+5. **Choose a sound** (if multiple available)
+6. **Choose a display mode** (Standard, Maximized, or Fullscreen)
 
 Just type the number and press Enter!
 
@@ -25,46 +26,57 @@ Just type the number and press Enter!
 # Interactive startup - prompts you for everything
 ./flashclick.sh
 
-# Skip selection prompts - specify your choices (the warning remains)
-./flashclick.sh --hz 40 --image happy_face.svg --sound low_click.wav --maximize
+# Passive mode; skip selection prompts - specify your choices (the warning remains)
+./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize
 
-# 60Hz frequency (still shows prompts for image, sound, and display mode)
+# Active mode - select a lesson and answer flashing questions in a 90% screen window
+./flashclick.sh --mode active
+
+# 60Hz passive mode (still shows prompts for image, sound, and display mode)
 ./flashclick.sh --hz 60
 
-# Random image mode - new random image every 10 seconds
-./flashclick.sh --random-images
+# Passive random image mode - new random image every 10 seconds
+./flashclick.sh --mode passive --random-images
 
 # Random image mode with a new image every 30 seconds
-./flashclick.sh --random-images --random-interval 30
+./flashclick.sh --mode passive --random-images --random-interval 30
 
 # Maximized window (resizable, scales to ~90% of screen)
-./flashclick.sh --maximize
+./flashclick.sh --mode passive --maximize
 
 # 100Hz in fullscreen (skips window mode prompt)
-./flashclick.sh --hz 100 --fullscreen
+./flashclick.sh --mode passive --hz 100 --fullscreen
 
 # LED matrix with low-pitched sound in maximized window
-./flashclick.sh --image leds_red_3x3.svg --sound low_click.wav --maximize
+./flashclick.sh --mode passive --image leds_red_3x3.svg --sound low_click.wav --maximize
 
 # Happy face with low-pitched click and smooth duty cycle
-./flashclick.sh --image happy_face.svg --sound low_click.wav --duty-cycle 0.9
+./flashclick.sh --mode passive --image happy_face.svg --sound low_click.wav --duty-cycle 0.9
 
 # With custom external image and sound (full paths)
-./flashclick.sh --image ~/my_images/my_pic.svg --sound ~/my_sounds/beep.wav --duration 10
+./flashclick.sh --mode passive --image ~/my_images/my_pic.svg --sound ~/my_sounds/beep.wav --duration 10
 
 # High frequency test (200Hz with LED matrix for 5 seconds in fullscreen)
-./flashclick.sh --image leds_red_3x3.svg --hz 200 --duration 5 --fullscreen
+./flashclick.sh --mode passive --image leds_red_3x3.svg --hz 200 --duration 5 --fullscreen
 
 # Dramatic 50% flashing effect with low click in maximized window
-./flashclick.sh --hz 40 --duty-cycle 0.5 --sound low_click.wav --maximize
+./flashclick.sh --mode passive --hz 40 --duty-cycle 0.5 --sound low_click.wav --maximize
+
+# Active lesson mode - choose a topic and answer flashing questions
+./flashclick.sh --mode active
 ```
 
 ## Interactive Prompting
 
-When you run `./flashclick.sh` with minimal arguments, you'll see prompts:
+When you run `./flashclick.sh` without a mode, you'll first be prompted for active or passive mode. In passive mode, the remaining prompts look like this:
 
 ```
 flashclick.py version 1.1.0
+Select mode:
+  1. Active learning session
+  2. Passive FlashClick (images and sound)
+Choose active or passive (1-2): 2
+
 Enter frequency in Hz (1-240, default 40): 60
 
 WARNING: This program flashes images and plays sounds at 60 Hz.
@@ -113,6 +125,8 @@ Select display mode (1-3): 2
 
 | Option | Short | Long | Example | Description |
 |--------|-------|------|---------|-------------|
+| Mode | — | `--mode` | `--mode active` | Active lesson or passive FlashClick; prompted if omitted |
+| Learning Lesson | `-l` | `--learn` | `--learn arithmetic/add` | Start active mode and optionally select a lesson |
 | Frequency | `-f` | `--hz` | `--hz 60` | Flash frequency in Hz (1-240); prompted if omitted, Enter defaults to 40 |
 | Image | `-i` | `--image` | `--image leds_red_3x3.svg` | Filename or path; bare filename uses assets/images/ |
 | Sound | `-s` | `--sound` | `--sound low_click.wav` | Filename or path; bare filename uses assets/sounds/ |

@@ -10,7 +10,7 @@ class StartupWarningTests(unittest.TestCase):
     def run_main(self, response, *args):
         output = io.StringIO()
         responses = response if isinstance(response, list) else [response]
-        with patch("sys.argv", ["flashclick.py", *args]), \
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive", *args]), \
                 patch("builtins.input", side_effect=responses) as prompt, \
                 patch.object(flashclick, "FlashClick") as app, \
                 contextlib.redirect_stdout(output):
@@ -46,7 +46,7 @@ class StartupWarningTests(unittest.TestCase):
                 app.return_value.cleanup.assert_called_once()
 
     def test_eof_does_not_start_application(self):
-        with patch("sys.argv", ["flashclick.py", "--hz", "40"]), \
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive", "--hz", "40"]), \
                 patch("builtins.input", side_effect=EOFError), \
                 patch.object(flashclick, "FlashClick") as app, \
                 contextlib.redirect_stdout(io.StringIO()), \
@@ -86,7 +86,7 @@ class StartupWarningTests(unittest.TestCase):
         app.assert_not_called()
 
     def test_eof_at_frequency_prompt_does_not_start_application(self):
-        with patch("sys.argv", ["flashclick.py"]), \
+        with patch("sys.argv", ["flashclick.py", "--mode", "passive"]), \
                 patch("builtins.input", side_effect=EOFError), \
                 patch.object(flashclick, "FlashClick") as app, \
                 contextlib.redirect_stdout(io.StringIO()), \
@@ -96,6 +96,19 @@ class StartupWarningTests(unittest.TestCase):
         self.assertEqual(exit_error.exception.code, 1)
         self.assertIn("Frequency input is required", errors.getvalue())
         app.assert_not_called()
+
+    def test_mode_is_prompted_when_not_specified(self):
+        output = io.StringIO()
+        with patch("sys.argv", [
+            "flashclick.py", "--hz", "40", "--image", "happy_face.svg",
+            "--sound", "click.wav", "--maximize"
+        ]), patch("builtins.input", side_effect=["passive", "Y"]), \
+                patch.object(flashclick, "FlashClick") as app, \
+                contextlib.redirect_stdout(output):
+            flashclick.main()
+        self.assertIn("Select mode:", output.getvalue())
+        self.assertIn("WARNING:", output.getvalue())
+        app.return_value.run.assert_called_once()
 
 
 if __name__ == "__main__":
