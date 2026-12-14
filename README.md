@@ -26,7 +26,7 @@ Before starting the display or sound, the program shows a warning with the selec
 - **Flexible window modes**: Standard, maximized, or fullscreen display
 - **Resizable window**: Adjust window size dynamically, image auto-scales
 - **Random image mode**: With `--random-images`, switches to a randomly chosen image from `assets/images/` every 10 seconds (change with `--random-interval`)
-- **Duration control**: Run indefinitely or for a specific duration
+- **Duration control**: Choose a passive session duration or run indefinitely
 - **Cross-platform**: Works on Windows, macOS, and Linux
 
 ## Installation & Quick Start
@@ -42,17 +42,17 @@ chmod +x flashclick.sh
 # Interactive startup - prompts you to choose active/passive mode and settings
 ./flashclick.sh
 
-# Select 60 Hz (asks for mode, then image/sound/display prompts in passive mode)
+# Select 60 Hz (asks for mode and remaining settings)
 ./flashclick.sh --hz 60
 
 # Passive mode; skip selection prompts by specifying options (the warning remains)
-./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize
+./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize --duration 900
 
 # Active learning mode; choose a lesson and flash the questions in a 90% window
 ./flashclick.sh --mode active
 
 # Passive fullscreen with custom image and sound (warning only)
-./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --fullscreen
+./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --fullscreen --duration 900
 
 # 10-second test run
 ./flashclick.sh --duration 10
@@ -105,7 +105,8 @@ python flashclick.py
 -dc, --duty-cycle DC    Duty cycle fraction (0.01-0.99, default: 0.8 = 80% on)
 -fs, --fullscreen       Run in fullscreen mode
 -m, --maximize          Maximize window (ignored if fullscreen is enabled)
--d, --duration SECONDS  Run for specified duration (default: infinite)
+-d, --duration SECONDS  Run for specified seconds (passive mode prompts if omitted;
+                         0 means forever)
 --mode MODE             active learning or passive FlashClick (prompted if omitted)
 -l, --learn [LESSON]    Start active mode, optionally select a lesson
 ```
@@ -211,14 +212,15 @@ Multiple SVG images available:
   10. misc/trees_pine.svg
   11. words/words_ewrip.svg
   12. words/words_tdoyt.svg
-  13. words/words_wswwapts.svg
-  14. words/words_yatpbsar.svg
-  15. RANDOM ANY
-  16. RANDOM leds
-  17. RANDOM misc
-  18. RANDOM words
+  13. words/words_twac.svg
+  14. words/words_wswwapts.svg
+  15. words/words_yatpbsar.svg
+  16. RANDOM ANY
+  17. RANDOM leds
+  18. RANDOM misc
+  19. RANDOM words
 
-Select image (1-18): 5
+Select image (1-19): 5
 
 Multiple sound files available:
   1. click.wav
@@ -232,6 +234,15 @@ Window display mode:
   3. Fullscreen (full screen, no borders)
 
 Select display mode (1-3): 2
+
+Session duration:
+  1. 5 minutes
+  2. 10 minutes
+  3. 15 minutes (default)
+  4. 30 minutes
+  5. 60 minutes
+  6. FOREVER
+Select duration (1-6, default 3):
 ```
 
 **How it works:**
@@ -241,12 +252,13 @@ Select display mode (1-3): 2
 - If you have multiple images, you'll be prompted to pick one, or choose a **RANDOM** option (listed last) to switch to a random image every 10 seconds: **RANDOM ANY** picks from images in any folder (same as `--random-images`), and **RANDOM &lt;folder&gt;** (e.g. `RANDOM leds`) picks only from that folder
 - If you have multiple sounds, you'll be prompted to pick one
 - In passive mode, you'll be prompted for display mode (unless you use `-m` or `-fs` flags); active mode uses a 90%-screen window by default
+- In passive mode, choose a duration or press Enter for 15 minutes; FOREVER runs until ESC or the window is closed. `--duration` skips this prompt and accepts seconds; `--duration 0` runs forever.
 - Just type the number and press Enter!
 
 **To skip selection prompts:**
 Specify your choices via command-line parameters:
 ```bash
-./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --maximize
+./flashclick.sh --mode passive --hz 40 --image leds_red_3x3.svg --sound low_click.wav --maximize --duration 900
 ```
 
 ## Image and Sound Path Resolution
@@ -281,6 +293,7 @@ Images can be grouped into subfolders (e.g. `leds/`, `misc/`, `words/`); the sel
 - `leds_blue_9x9.svg` - 9×9 matrix of bright blue circles
 - `words_ewrip.svg` - "Everything within reach is possible"
 - `words_tdoyt.svg` - "Tomorrow depends on you today"
+- `words_twac.svg` - "Thoughts Words Actions Character"
 - `words_wswwapts.svg` - "We see what we are prepared to see"
 - `words_yatpbsar.svg` - "You are the person between stimulus and response"
 
@@ -339,6 +352,7 @@ flashclick/
     │   └── words/
     │       ├── words_ewrip.svg
     │       ├── words_tdoyt.svg
+    │       ├── words_twac.svg
     │       ├── words_wswwapts.svg
     │       └── words_yatpbsar.svg
     └── sounds/

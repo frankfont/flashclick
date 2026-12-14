@@ -17,6 +17,7 @@ The program will interactively prompt you to:
 4. **Choose an image** (if multiple available)
 5. **Choose a sound** (if multiple available)
 6. **Choose a display mode** (Standard, Maximized, or Fullscreen)
+7. **Choose a duration** (press Enter for 15 minutes, or choose FOREVER)
 
 Just type the number and press Enter!
 
@@ -27,7 +28,7 @@ Just type the number and press Enter!
 ./flashclick.sh
 
 # Passive mode; skip selection prompts - specify your choices (the warning remains)
-./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize
+./flashclick.sh --mode passive --hz 40 --image happy_face.svg --sound low_click.wav --maximize --duration 900
 
 # Active mode - select a lesson and answer flashing questions in a 90% screen window
 ./flashclick.sh --mode active
@@ -96,14 +97,15 @@ Multiple SVG images available:
   10. misc/trees_pine.svg
   11. words/words_ewrip.svg
   12. words/words_tdoyt.svg
-  13. words/words_wswwapts.svg
-  14. words/words_yatpbsar.svg
-  15. RANDOM ANY
-  16. RANDOM leds
-  17. RANDOM misc
-  18. RANDOM words
+  13. words/words_twac.svg
+  14. words/words_wswwapts.svg
+  15. words/words_yatpbsar.svg
+  16. RANDOM ANY
+  17. RANDOM leds
+  18. RANDOM misc
+  19. RANDOM words
 
-Select image (1-18): 9
+Select image (1-19): 9
 
 Multiple sound files available:
   1. click.wav
@@ -117,6 +119,15 @@ Window display mode:
   3. Fullscreen (full screen, no borders)
 
 Select display mode (1-3): 2
+
+Session duration:
+  1. 5 minutes
+  2. 10 minutes
+  3. 15 minutes (default)
+  4. 30 minutes
+  5. 60 minutes
+  6. FOREVER
+Select duration (1-6, default 3):
 ```
 
 **To skip selection prompts:** Specify your choices on the command line. The safety warning always requires acknowledgement.
@@ -135,7 +146,7 @@ Select display mode (1-3): 2
 | Fullscreen | `-fs` | `--fullscreen` | `--fullscreen` | Run in fullscreen mode |
 | Random Images | `-r` | `--random-images` | `--random-images` | Switch to a random image from assets/images/ every 10 seconds (not combinable with `--image`) |
 | Random Interval | `-ri` | `--random-interval` | `-r --random-interval 30` | Seconds between random image switches (default 10; requires `--random-images`) |
-| Duration | `-d` | `--duration` | `--duration 30` | Run time in seconds |
+| Duration | `-d` | `--duration` | `--duration 30` | Run time in seconds; passive mode prompts if omitted (default 15 minutes); 0 means forever |
 
 ## Window Display Modes
 
@@ -193,6 +204,7 @@ No need to type the full path for built-in assets - just the filename!
 - `leds_blue_9x9.svg` - 9×9 matrix of bright blue circles
 - `words_ewrip.svg` - "Everything within reach is possible"
 - `words_tdoyt.svg` - "Tomorrow depends on you today"
+- `words_twac.svg` - "Thoughts Words Actions Character"
 - `words_wswwapts.svg` - "We see what we are prepared to see"
 - `words_yatpbsar.svg` - "You are the person between stimulus and response"
 

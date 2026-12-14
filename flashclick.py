@@ -830,7 +830,7 @@ class FlashClick:
             elapsed_total = current_time - self.start_time
             
             # Check duration
-            if self.duration and elapsed_total > self.duration:
+            if self.duration and elapsed_total >= self.duration:
                 running = False
                 break
             
@@ -926,6 +926,24 @@ def _get_mode(mode):
         if choice in ("2", "passive"):
             return "passive"
         print("Please enter 1 for active or 2 for passive.")
+
+
+def _prompt_passive_duration():
+    print("\nSession duration:")
+    print("  1. 5 minutes")
+    print("  2. 10 minutes")
+    print("  3. 15 minutes (default)")
+    print("  4. 30 minutes")
+    print("  5. 60 minutes")
+    print("  6. FOREVER")
+    durations = {"1": 300, "2": 600, "3": 900, "4": 1800, "5": 3600, "6": None}
+    while True:
+        choice = _read_prompt("Select duration (1-6, default 3): ")
+        if not choice:
+            choice = "3"
+        if choice in durations:
+            return durations[choice]
+        print("Please enter a number between 1 and 6.")
 
 
 def _run_learning(args, parser):
@@ -1054,7 +1072,7 @@ def main():
     parser.add_argument(
         "-d", "--duration",
         type=float,
-        help="Duration in seconds (default: infinite until ESC/close)"
+        help="Duration in seconds (passive mode prompts if omitted)"
     )
     parser.add_argument(
         "-dc", "--duty-cycle",
@@ -1216,6 +1234,12 @@ def main():
             except ValueError:
                 print("Please enter a valid number between 1 and 3")
     
+    if args.duration is None:
+        try:
+            args.duration = _prompt_passive_duration()
+        except ValueError as error:
+            parser.error(str(error))
+
     # Create and run application
     app = FlashClick(
         frequency=args.hz,
