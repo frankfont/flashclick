@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="510" height="510" viewBox="0 0 510 510" xmlns="http://www.w3.org/2000/svg">
+  <!-- 9x9 matrix of bright blue LEDs -->
+  <!-- Distance between circle edges equals circle diameter -->
+
+  <!-- Row 1 -->
+  <circle cx="15" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="15" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="15" r="15" fill="#0000FF"/>
+
+  <!-- Row 2 -->
+  <circle cx="15" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="75" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="75" r="15" fill="#0000FF"/>
+
+  <!-- Row 3 -->
+  <circle cx="15" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="135" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="135" r="15" fill="#0000FF"/>
+
+  <!-- Row 4 -->
+  <circle cx="15" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="195" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="195" r="15" fill="#0000FF"/>
+
+  <!-- Row 5 -->
+  <circle cx="15" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="255" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="255" r="15" fill="#0000FF"/>
+
+  <!-- Row 6 -->
+  <circle cx="15" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="315" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="315" r="15" fill="#0000FF"/>
+
+  <!-- Row 7 -->
+  <circle cx="15" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="375" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="375" r="15" fill="#0000FF"/>
+
+  <!-- Row 8 -->
+  <circle cx="15" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="435" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="435" r="15" fill="#0000FF"/>
+
+  <!-- Row 9 -->
+  <circle cx="15" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="75" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="135" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="195" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="255" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="315" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="375" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="435" cy="495" r="15" fill="#0000FF"/>
+  <circle cx="495" cy="495" r="15" fill="#0000FF"/>
+</svg>
