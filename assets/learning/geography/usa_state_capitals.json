@@ -5,208 +5,260 @@
         "module": "CustomQuestions", 
         "setup": {
             "Question format": "The capital of {state} is:",
+            "answer": "{capital}",
+            "trick_answers": "{otherCities}",
             "number_of_questions": "ASK",
             "style": "ASK",
             "data": [
                 {
                     "state": "Alabama",
-                    "capital": "Montgomery"
+                    "capital": "Montgomery",
+                    "otherCities": ["Birmingham", "Mobile", "Huntsville"]
                 },
                 {
                     "state": "Alaska",
-                    "capital": "Juneau"
+                    "capital": "Juneau",
+                    "otherCities": ["Anchorage", "Fairbanks", "Sitka"]
                 },
                 {
                     "state": "Arizona",
-                    "capital": "Phoenix"
+                    "capital": "Phoenix",
+                    "otherCities": ["Tucson", "Mesa", "Scottsdale"]
                 },
                 {
                     "state": "Arkansas",
-                    "capital": "Little Rock"
+                    "capital": "Little Rock",
+                    "otherCities": ["Fort Smith", "Fayetteville", "Bentonville"]
                 },
                 {
                     "state": "California",
-                    "capital": "Sacramento"
+                    "capital": "Sacramento",
+                    "otherCities": ["Los Angeles", "San Francisco", "San Diego"]
                 },
                 {
                     "state": "Colorado",
-                    "capital": "Denver"
+                    "capital": "Denver",
+                    "otherCities": ["Colorado Springs", "Boulder", "Fort Collins"]
                 },
                 {
                     "state": "Connecticut",
-                    "capital": "Hartford"
+                    "capital": "Hartford",
+                    "otherCities": ["New Haven", "Bridgeport", "Stamford"]
                 },
                 {
                     "state": "Delaware",
-                    "capital": "Dover"
+                    "capital": "Dover",
+                    "otherCities": ["Wilmington", "Newark", "Rehoboth Beach"]
                 },
                 {
                     "state": "Florida",
-                    "capital": "Tallahassee"
+                    "capital": "Tallahassee",
+                    "otherCities": ["Miami", "Orlando", "Jacksonville"]
                 },
                 {
                     "state": "Georgia",
-                    "capital": "Atlanta"
+                    "capital": "Atlanta",
+                    "otherCities": ["Savannah", "Augusta", "Macon"]
                 },
                 {
                     "state": "Hawaii",
-                    "capital": "Honolulu"
+                    "capital": "Honolulu",
+                    "otherCities": ["Hilo", "Kailua", "Pearl City"]
                 },
                 {
                     "state": "Idaho",
-                    "capital": "Boise"
+                    "capital": "Boise",
+                    "otherCities": ["Idaho Falls", "Pocatello", "Coeur d'Alene"]
                 },
                 {
                     "state": "Illinois",
-                    "capital": "Springfield"
+                    "capital": "Springfield",
+                    "otherCities": ["Chicago", "Peoria", "Rockford"]
                 },
                 {
                     "state": "Indiana",
-                    "capital": "Indianapolis"
+                    "capital": "Indianapolis",
+                    "otherCities": ["Fort Wayne", "Evansville", "South Bend"]
                 },
                 {
                     "state": "Iowa",
-                    "capital": "Des Moines"
+                    "capital": "Des Moines",
+                    "otherCities": ["Cedar Rapids", "Davenport", "Iowa City"]
                 },
                 {
                     "state": "Kansas",
-                    "capital": "Topeka"
+                    "capital": "Topeka",
+                    "otherCities": ["Wichita", "Lawrence", "Overland Park"]
                 },
                 {
                     "state": "Kentucky",
-                    "capital": "Frankfort"
+                    "capital": "Frankfort",
+                    "otherCities": ["Louisville", "Lexington", "Bowling Green"]
                 },
                 {
                     "state": "Louisiana",
-                    "capital": "Baton Rouge"
+                    "capital": "Baton Rouge",
+                    "otherCities": ["New Orleans", "Shreveport", "Lafayette"]
                 },
                 {
                     "state": "Maine",
-                    "capital": "Augusta"
+                    "capital": "Augusta",
+                    "otherCities": ["Portland", "Bangor", "Lewiston"]
                 },
                 {
                     "state": "Maryland",
-                    "capital": "Annapolis"
+                    "capital": "Annapolis",
+                    "otherCities": ["Baltimore", "Frederick", "Rockville"]
                 },
                 {
                     "state": "Massachusetts",
-                    "capital": "Boston"
+                    "capital": "Boston",
+                    "otherCities": ["Cambridge", "Worcester", "Springfield"]
                 },
                 {
                     "state": "Michigan",
-                    "capital": "Lansing"
+                    "capital": "Lansing",
+                    "otherCities": ["Detroit", "Grand Rapids", "Ann Arbor"]
                 },
                 {
                     "state": "Minnesota",
-                    "capital": "Saint Paul"
+                    "capital": "Saint Paul",
+                    "otherCities": ["Minneapolis", "Duluth", "Rochester"]
                 },
                 {
                     "state": "Mississippi",
-                    "capital": "Jackson"
+                    "capital": "Jackson",
+                    "otherCities": ["Gulfport", "Biloxi", "Hattiesburg"]
                 },
                 {
                     "state": "Missouri",
-                    "capital": "Jefferson City"
+                    "capital": "Jefferson City",
+                    "otherCities": ["Kansas City", "St. Louis", "Springfield"]
                 },
                 {
                     "state": "Montana",
-                    "capital": "Helena"
+                    "capital": "Helena",
+                    "otherCities": ["Billings", "Missoula", "Bozeman"]
                 },
                 {
                     "state": "Nebraska",
-                    "capital": "Lincoln"
+                    "capital": "Lincoln",
+                    "otherCities": ["Omaha", "Grand Island", "Kearney"]
                 },
                 {
                     "state": "Nevada",
-                    "capital": "Carson City"
+                    "capital": "Carson City",
+                    "otherCities": ["Las Vegas", "Reno", "Henderson"]
                 },
                 {
                     "state": "New Hampshire",
-                    "capital": "Concord"
+                    "capital": "Concord",
+                    "otherCities": ["Manchester", "Nashua", "Portsmouth"]
                 },
                 {
                     "state": "New Jersey",
-                    "capital": "Trenton"
+                    "capital": "Trenton",
+                    "otherCities": ["Newark", "Jersey City", "Atlantic City"]
                 },
                 {
                     "state": "New Mexico",
-                    "capital": "Santa Fe"
+                    "capital": "Santa Fe",
+                    "otherCities": ["Albuquerque", "Las Cruces", "Roswell"]
                 },
                 {
                     "state": "New York",
-                    "capital": "Albany"
+                    "capital": "Albany",
+                    "otherCities": ["New York City", "Buffalo", "Rochester"]
                 },
                 {
                     "state": "North Carolina",
-                    "capital": "Raleigh"
+                    "capital": "Raleigh",
+                    "otherCities": ["Charlotte", "Durham", "Greensboro"]
                 },
                 {
                     "state": "North Dakota",
-                    "capital": "Bismarck"
+                    "capital": "Bismarck",
+                    "otherCities": ["Fargo", "Grand Forks", "Minot"]
                 },
                 {
                     "state": "Ohio",
-                    "capital": "Columbus"
+                    "capital": "Columbus",
+                    "otherCities": ["Cleveland", "Cincinnati", "Toledo"]
                 },
                 {
                     "state": "Oklahoma",
-                    "capital": "Oklahoma City"
+                    "capital": "Oklahoma City",
+                    "otherCities": ["Tulsa", "Norman", "Stillwater"]
                 },
                 {
                     "state": "Oregon",
-                    "capital": "Salem"
+                    "capital": "Salem",
+                    "otherCities": ["Portland", "Eugene", "Bend"]
                 },
                 {
                     "state": "Pennsylvania",
-                    "capital": "Harrisburg"
+                    "capital": "Harrisburg",
+                    "otherCities": ["Philadelphia", "Pittsburgh", "Allentown"]
                 },
                 {
                     "state": "Rhode Island",
-                    "capital": "Providence"
+                    "capital": "Providence",
+                    "otherCities": ["Warwick", "Cranston", "Newport"]
                 },
                 {
                     "state": "South Carolina",
-                    "capital": "Columbia"
+                    "capital": "Columbia",
+                    "otherCities": ["Charleston", "Greenville", "Myrtle Beach"]
                 },
                 {
                     "state": "South Dakota",
-                    "capital": "Pierre"
+                    "capital": "Pierre",
+                    "otherCities": ["Sioux Falls", "Rapid City", "Aberdeen"]
                 },
                 {
                     "state": "Tennessee",
-                    "capital": "Nashville"
+                    "capital": "Nashville",
+                    "otherCities": ["Memphis", "Knoxville", "Chattanooga"]
                 },
                 {
                     "state": "Texas",
-                    "capital": "Austin"
+                    "capital": "Austin",
+                    "otherCities": ["Houston", "Dallas", "San Antonio"]
                 },
                 {
                     "state": "Utah",
-                    "capital": "Salt Lake City"
+                    "capital": "Salt Lake City",
+                    "otherCities": ["Provo", "Ogden", "St. George"]
                 },
                 {
                     "state": "Vermont",
-                    "capital": "Montpelier"
+                    "capital": "Montpelier",
+                    "otherCities": ["Burlington", "Rutland", "Barre"]
                 },
                 {
                     "state": "Virginia",
-                    "capital": "Richmond"
+                    "capital": "Richmond",
+                    "otherCities": ["Virginia Beach", "Norfolk", "Roanoke"]
                 },
                 {
                     "state": "Washington",
-                    "capital": "Olympia"
+                    "capital": "Olympia",
+                    "otherCities": ["Seattle", "Spokane", "Tacoma"]
                 },
                 {
                     "state": "West Virginia",
-                    "capital": "Charleston"
+                    "capital": "Charleston",
+                    "otherCities": ["Huntington", "Morgantown", "Parkersburg"]
                 },
                 {
                     "state": "Wisconsin",
-                    "capital": "Madison"
+                    "capital": "Madison",
+                    "otherCities": ["Milwaukee", "Green Bay", "Kenosha"]
                 },
                 {
                     "state": "Wyoming",
-                    "capital": "Cheyenne"
+                    "capital": "Cheyenne",
+                    "otherCities": ["Casper", "Laramie", "Gillette"]
                 }
             ]
         }    

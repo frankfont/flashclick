@@ -5,184 +5,230 @@
         "module": "CustomQuestions", 
         "setup": {
             "Question format": "The capital of {country} is:",
+            "answer": "{capital}",  
+            "trick_answers": "{otherCities}",
             "number_of_questions": "ASK",
             "style": "ASK",
             "data": [
                 {
                     "country": "France",
-                    "capital": "Paris"
+                    "capital": "Paris",
+                    "otherCities": ["Marseille", "Lyon", "Nice"]
                 },
                 {
                     "country": "Germany",
-                    "capital": "Berlin"
+                    "capital": "Berlin",
+                    "otherCities": ["Hamburg", "Munich", "Frankfurt"]
                 },
                 {
                     "country": "Albania",
-                    "capital": "Tirana"
+                    "capital": "Tirana",
+                    "otherCities": ["Durres", "Shkoder", "Vlore"]
                 },
                 {
                     "country": "Andorra",
-                    "capital": "Andorra la Vella"
+                    "capital": "Andorra la Vella",
+                    "otherCities": ["Escaldes-Engordany", "Encamp", "Sant Julia de Loria"]
                 },
                 {
                     "country": "Austria",
-                    "capital": "Vienna"
+                    "capital": "Vienna",
+                    "otherCities": ["Salzburg", "Graz", "Innsbruck"]
                 },
                 {
                     "country": "Belarus",
-                    "capital": "Minsk"
+                    "capital": "Minsk",
+                    "otherCities": ["Brest", "Gomel", "Grodno"]
                 },
                 {
                     "country": "Belgium",
-                    "capital": "Brussels"
+                    "capital": "Brussels",
+                    "otherCities": ["Antwerp", "Bruges", "Ghent"]
                 },
                 {
                     "country": "Bosnia and Herzegovina",
-                    "capital": "Sarajevo"
+                    "capital": "Sarajevo",
+                    "otherCities": ["Mostar", "Banja Luka", "Tuzla"]
                 },
                 {
                     "country": "Bulgaria",
-                    "capital": "Sofia"
+                    "capital": "Sofia",
+                    "otherCities": ["Plovdiv", "Varna", "Burgas"]
                 },
                 {
                     "country": "Croatia",
-                    "capital": "Zagreb"
+                    "capital": "Zagreb",
+                    "otherCities": ["Split", "Dubrovnik", "Rijeka"]
                 },
                 {
                     "country": "Czechia",
-                    "capital": "Prague"
+                    "capital": "Prague",
+                    "otherCities": ["Brno", "Ostrava", "Pilsen"]
                 },
                 {
                     "country": "Denmark",
-                    "capital": "Copenhagen"
+                    "capital": "Copenhagen",
+                    "otherCities": ["Aarhus", "Odense", "Aalborg"]
                 },
                 {
                     "country": "Estonia",
-                    "capital": "Tallinn"
+                    "capital": "Tallinn",
+                    "otherCities": ["Tartu", "Narva", "Parnu"]
                 },
                 {
                     "country": "Finland",
-                    "capital": "Helsinki"
+                    "capital": "Helsinki",
+                    "otherCities": ["Turku", "Tampere", "Espoo"]
                 },
                 {
                     "country": "Greece",
-                    "capital": "Athens"
+                    "capital": "Athens",
+                    "otherCities": ["Thessaloniki", "Patras", "Heraklion"]
                 },
                 {
                     "country": "Holy See",
-                    "capital": "Vatican City"
+                    "capital": "Vatican City",
+                    "otherCities": ["Rome", "Tivoli", "Frascati"]
                 },
                 {
                     "country": "Hungary",
-                    "capital": "Budapest"
+                    "capital": "Budapest",
+                    "otherCities": ["Debrecen", "Szeged", "Pecs"]
                 },
                 {
                     "country": "Iceland",
-                    "capital": "Reykjavik"
+                    "capital": "Reykjavik",
+                    "otherCities": ["Akureyri", "Keflavik", "Hafnarfjordur"]
                 },
                 {
                     "country": "Ireland",
-                    "capital": "Dublin"
+                    "capital": "Dublin",
+                    "otherCities": ["Cork", "Galway", "Limerick"]
                 },
                 {
                     "country": "Italy",
-                    "capital": "Rome"
+                    "capital": "Rome",
+                    "otherCities": ["Milan", "Naples", "Florence"]
                 },
                 {
                     "country": "Latvia",
-                    "capital": "Riga"
+                    "capital": "Riga",
+                    "otherCities": ["Daugavpils", "Liepaja", "Jurmala"]
                 },
                 {
                     "country": "Liechtenstein",
-                    "capital": "Vaduz"
+                    "capital": "Vaduz",
+                    "otherCities": ["Schaan", "Balzers", "Triesen"]
                 },
                 {
                     "country": "Lithuania",
-                    "capital": "Vilnius"
+                    "capital": "Vilnius",
+                    "otherCities": ["Kaunas", "Klaipeda", "Siauliai"]
                 },
                 {
                     "country": "Luxembourg",
-                    "capital": "Luxembourg"
+                    "capital": "Luxembourg",
+                    "otherCities": ["Esch-sur-Alzette", "Differdange", "Dudelange"]
                 },
                 {
                     "country": "Malta",
-                    "capital": "Valletta"
+                    "capital": "Valletta",
+                    "otherCities": ["Mdina", "Birkirkara", "Sliema"]
                 },
                 {
                     "country": "Moldova",
-                    "capital": "Chisinau"
+                    "capital": "Chisinau",
+                    "otherCities": ["Balti", "Cahul", "Orhei"]
                 },
                 {
                     "country": "Monaco",
-                    "capital": "Monaco"
+                    "capital": "Monaco",
+                    "otherCities": ["Nice", "Menton", "Beausoleil"]
                 },
                 {
                     "country": "Montenegro",
-                    "capital": "Podgorica"
+                    "capital": "Podgorica",
+                    "otherCities": ["Niksic", "Kotor", "Budva"]
                 },
                 {
                     "country": "Netherlands",
-                    "capital": "Amsterdam"
+                    "capital": "Amsterdam",
+                    "otherCities": ["Rotterdam", "The Hague", "Utrecht"]
                 },
                 {
                     "country": "North Macedonia",
-                    "capital": "Skopje"
+                    "capital": "Skopje",
+                    "otherCities": ["Bitola", "Ohrid", "Tetovo"]
                 },
                 {
                     "country": "Norway",
-                    "capital": "Oslo"
+                    "capital": "Oslo",
+                    "otherCities": ["Bergen", "Trondheim", "Stavanger"]
                 },
                 {
                     "country": "Poland",
-                    "capital": "Warsaw"
+                    "capital": "Warsaw",
+                    "otherCities": ["Krakow", "Gdansk", "Wroclaw"]
                 },
                 {
                     "country": "Portugal",
-                    "capital": "Lisbon"
+                    "capital": "Lisbon",
+                    "otherCities": ["Porto", "Braga", "Coimbra"]
                 },
                 {
                     "country": "Romania",
-                    "capital": "Bucharest"
+                    "capital": "Bucharest",
+                    "otherCities": ["Cluj-Napoca", "Timisoara", "Iasi"]
                 },
                 {
                     "country": "Russia",
-                    "capital": "Moscow"
+                    "capital": "Moscow",
+                    "otherCities": ["Saint Petersburg", "Kazan", "Novosibirsk"]
                 },
                 {
                     "country": "San Marino",
-                    "capital": "San Marino"
+                    "capital": "San Marino",
+                    "otherCities": ["Serravalle", "Borgo Maggiore", "Domagnano"]
                 },
                 {
                     "country": "Serbia",
-                    "capital": "Belgrade"
+                    "capital": "Belgrade",
+                    "otherCities": ["Novi Sad", "Nis", "Kragujevac"]
                 },
                 {
                     "country": "Slovakia",
-                    "capital": "Bratislava"
+                    "capital": "Bratislava",
+                    "otherCities": ["Kosice", "Presov", "Nitra"]
                 },
                 {
                     "country": "Slovenia",
-                    "capital": "Ljubljana"
+                    "capital": "Ljubljana",
+                    "otherCities": ["Maribor", "Celje", "Koper"]
                 },
                 {
                     "country": "Spain",
-                    "capital": "Madrid"
+                    "capital": "Madrid",
+                    "otherCities": ["Barcelona", "Valencia", "Seville"]
                 },
                 {
                     "country": "Sweden",
-                    "capital": "Stockholm"
+                    "capital": "Stockholm",
+                    "otherCities": ["Gothenburg", "Malmo", "Uppsala"]
                 },
                 {
                     "country": "Switzerland",
-                    "capital": "Bern"
+                    "capital": "Bern",
+                    "otherCities": ["Zurich", "Geneva", "Basel"]
                 },
                 {
                     "country": "Ukraine",
-                    "capital": "Kyiv"
+                    "capital": "Kyiv",
+                    "otherCities": ["Lviv", "Odesa", "Kharkiv"]
                 },
                 {
                     "country": "United Kingdom",
-                    "capital": "London"
+                    "capital": "London",
+                    "otherCities": ["Manchester", "Birmingham", "Liverpool"]
                 }
             ]
         }    

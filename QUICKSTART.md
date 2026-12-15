@@ -138,6 +138,7 @@ Select duration (1-6, default 3):
 |--------|-------|------|---------|-------------|
 | Mode | — | `--mode` | `--mode active` | Active lesson or passive FlashClick; prompted if omitted |
 | Learning Lesson | `-l` | `--learn` | `--learn arithmetic/add` | Start active mode and optionally select a lesson |
+| Difficulty | — | `--difficulty` | `--difficulty high` | Learning difficulty: low or high; prompted if omitted, Enter defaults to low |
 | Frequency | `-f` | `--hz` | `--hz 60` | Flash frequency in Hz (1-240); prompted if omitted, Enter defaults to 40 |
 | Image | `-i` | `--image` | `--image leds_red_3x3.svg` | Filename or path; bare filename uses assets/images/ |
 | Sound | `-s` | `--sound` | `--sound low_click.wav` | Filename or path; bare filename uses assets/sounds/ |

@@ -97,6 +97,85 @@ class LearningModeTests(unittest.TestCase):
             self.assertEqual(len({choice.casefold() for choice in question.choices}), 4)
             self.assertIn(question.answer, question.choices)
 
+    def test_explicit_answer_and_difficulty_control_trick_choices(self):
+        settings = {
+            "Question format": "Capital of {country}?",
+            "answer": "{capital}",
+            "trick_answers": "{otherCities}",
+            "data": [
+                {"country": "Germany", "capital": "Berlin"},
+                {"country": "Italy", "capital": "Rome"},
+                {"country": "Spain", "capital": "Madrid"},
+                {"country": "Portugal", "capital": "Lisbon"},
+                {"country": "France", "capital": "Paris",
+                 "otherCities": ["Paris", "Lyon", "lyon", "Berlin"]},
+            ],
+        }
+        for difficulty in ("low", "high"):
+            with self.subTest(difficulty=difficulty), \
+                    patch("modules.learning.custom_questions.random.shuffle"):
+                module = flashclick._load_learning_module(
+                    "CustomQuestions", "test", dict(settings, difficulty=difficulty)
+                )
+                question = module.next_question()
+                self.assertEqual(question.prompt, "Capital of France?")
+                self.assertEqual(question.answer, "Paris")
+                self.assertEqual(len(question.choices), 4)
+                self.assertEqual(len({choice.casefold() for choice in question.choices}), 4)
+                if difficulty == "high":
+                    self.assertTrue({"Lyon", "Berlin"}.issubset(question.choices))
+                    self.assertEqual(len(set(question.choices) & {"Rome", "Madrid", "Lisbon"}), 1)
+                else:
+                    self.assertEqual(set(question.choices), {"Paris", "Rome", "Madrid", "Lisbon"})
+
+    def test_high_difficulty_fills_choices_when_tricks_are_missing(self):
+        settings = {
+            "Question format": "Capital of {country}?",
+            "answer": "{capital}",
+            "trick_answers": "{otherCities}",
+            "difficulty": "high",
+            "data": [
+                {"country": "France", "capital": "Paris"},
+                {"country": "Germany", "capital": "Berlin"},
+            ],
+        }
+        module = flashclick._load_learning_module("CustomQuestions", "test", settings)
+        self.assertFalse(module.has_trick_answers)
+        self.assertEqual(set(module.next_question().choices), {"Paris", "Berlin"})
+
+    def test_high_difficulty_can_use_tricks_from_a_single_record(self):
+        module = flashclick._load_learning_module("CustomQuestions", "test", {
+            "Question format": "Capital of {country}?",
+            "answer": "{capital}",
+            "trick_answers": "{otherCities}",
+            "difficulty": "high",
+            "data": [{"country": "France", "capital": "Paris",
+                      "otherCities": ["Paris", "Lyon", "Marseille", "Nice", "Lille"]}],
+        })
+        question = module.next_question()
+        self.assertEqual(question.answer, "Paris")
+        self.assertEqual(len(question.choices), 4)
+        self.assertEqual(len(set(question.choices)), 4)
+        self.assertTrue(set(question.choices).issubset(
+            {"Paris", "Lyon", "Marseille", "Nice", "Lille"}
+        ))
+
+    def test_custom_questions_reject_invalid_answer_and_trick_configuration(self):
+        settings = {
+            "Question format": "Capital of {country}?",
+            "answer": "{capital}",
+            "trick_answers": "{otherCities}",
+            "data": [{"country": "France", "capital": "Paris", "otherCities": ["Lyon"]}],
+        }
+        for change in (
+            {"answer": None}, {"answer": "{missing}"}, {"trick_answers": "otherCities"},
+            {"trick_answers": None}, {"difficulty": "medium"},
+            {"data": [{"country": "France", "capital": "Paris", "otherCities": "Lyon"}]},
+            {"data": [{"country": "France", "capital": "Paris", "otherCities": [""]}]},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                flashclick._load_learning_module("CustomQuestions", "test", dict(settings, **change))
+
     def test_custom_single_answer_supports_typed_but_not_multiple_choice(self):
         module = flashclick._load_learning_module("CustomQuestions", "test", {
             "Question format": "Capital of {country}?",
@@ -166,11 +245,20 @@ class LearningModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             flashclick._get_timed_results("no")
 
+    def test_difficulty_prompt_defaults_to_low_and_accepts_high(self):
+        for answer, expected in (("", "low"), ("1", "low"), ("LOW", "low"),
+                                 ("2", "high"), ("High", "high")):
+            with self.subTest(answer=answer), patch("builtins.input", return_value=answer):
+                self.assertEqual(flashclick._get_difficulty("ASK"), expected)
+        with patch("builtins.input", side_effect=["3", "2"]) as prompt:
+            self.assertEqual(flashclick._get_difficulty("ASK"), "high")
+            self.assertEqual(prompt.call_count, 2)
+
     def test_learning_mode_warns_and_passes_flash_settings_to_quiz(self):
         with patch("sys.argv", [
             "flashclick.py", "--learn", "arithmetic/add", "--hz", "60",
             "--sound", "low_click.wav", "--maximize"
-        ]), patch("builtins.input", side_effect=["3", "1", "", "Y"]), \
+        ]), patch("builtins.input", side_effect=["3", "1", "", "", "Y"]), \
                 patch.object(flashclick, "LearningQuiz") as app, \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             flashclick.main()
@@ -186,13 +274,14 @@ class LearningModeTests(unittest.TestCase):
         self.assertEqual(app.call_args.kwargs["style"], "multiple_choice")
         self.assertTrue(app.call_args.kwargs["timed_results"])
         self.assertEqual(app.call_args.kwargs["module"].topic, "add")
+        self.assertEqual(app.call_args.kwargs["module"].settings["difficulty"], "low")
         app.return_value.run.assert_called_once()
         app.return_value.cleanup.assert_called_once()
 
     def test_unspecified_mode_can_start_active_learning_at_ninety_percent_size(self):
         with patch("sys.argv", [
             "flashclick.py", "--hz", "60", "--sound", "low_click.wav"
-        ]), patch("builtins.input", side_effect=["1", "1", "2", "1", "n", "Y"]), \
+        ]), patch("builtins.input", side_effect=["1", "1", "2", "1", "", "n", "Y"]), \
                 patch.object(flashclick, "LearningQuiz") as app, \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             flashclick.main()
@@ -219,12 +308,49 @@ class LearningModeTests(unittest.TestCase):
         with patch("sys.argv", [
             "flashclick.py", "--learn", "arithmetic/add", "--hz", "60",
             "--sound", "click.wav", "--maximize"
-        ]), patch("builtins.input", side_effect=["3", "1", "", "N"]), \
+        ]), patch("builtins.input", side_effect=["3", "1", "", "", "N"]), \
                 patch.object(flashclick, "LearningQuiz") as app, \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             flashclick.main()
         self.assertIn("WARNING:", output.getvalue())
         app.assert_not_called()
+
+    def test_difficulty_argument_skips_prompt_and_reaches_plugin(self):
+        lesson_path = Path(flashclick.__file__).parent / (
+            "assets/learning/geography/usa_state_capitals.json"
+        )
+        config = flashclick._load_learning_config(lesson_path)
+        config["module_settings"]["difficulty"] = "low"
+        with patch("sys.argv", [
+            "flashclick.py", "--learn", "geography/usa_state_capitals",
+            "--difficulty", "high", "--hz", "60", "--sound", "click.wav", "--maximize"
+        ]), patch("builtins.input", side_effect=["3", "1", "", "Y"]) as prompt, \
+                patch.object(flashclick, "_load_learning_config", return_value=config), \
+                patch.object(flashclick, "LearningQuiz") as app, \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            flashclick.main()
+        self.assertEqual(prompt.call_count, 4)
+        self.assertEqual(app.call_args.kwargs["module"].difficulty, "high")
+        self.assertIn("uses trick answers when available", output.getvalue())
+
+    def test_difficulty_argument_requires_active_mode(self):
+        with patch("sys.argv", [
+            "flashclick.py", "--mode", "passive", "--difficulty", "high"
+        ]), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()) as errors:
+            with self.assertRaises(SystemExit) as exit_error:
+                flashclick.main()
+        self.assertEqual(exit_error.exception.code, 2)
+        self.assertIn("--difficulty requires active learning mode", errors.getvalue())
+
+    def test_high_difficulty_notifies_when_no_tricks_are_available(self):
+        with patch("sys.argv", [
+            "flashclick.py", "--learn", "geography/europe_capitals",
+            "--difficulty", "high", "--hz", "60", "--sound", "click.wav", "--maximize"
+        ]), patch("builtins.input", side_effect=["3", "1", "", "N"]), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            flashclick.main()
+        self.assertIn("No trick answers are available", output.getvalue())
 
     def test_timed_results_track_answers_and_exclude_feedback_from_averages(self):
         quiz = flashclick.LearningQuiz.__new__(flashclick.LearningQuiz)

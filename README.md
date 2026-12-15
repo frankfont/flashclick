@@ -109,6 +109,7 @@ python flashclick.py
                          0 means forever)
 --mode MODE             active learning or passive FlashClick (prompted if omitted)
 -l, --learn [LESSON]    Start active mode, optionally select a lesson
+--difficulty LEVEL      Learning difficulty: low or high (prompted if omitted)
 ```
 
 ## Learning Modules
@@ -126,7 +127,11 @@ If you omit `--mode`, FlashClick asks whether to run **active** or **passive** m
 
 The setup also asks whether to show timed results (press Enter for yes). On completing a timed quiz, the results show total elapsed time through the final answer and average answer times for correct and incorrect questions. The total includes time spent on feedback between questions; the averages do not. An average is shown as `N/A` when there are no answers in that category. Set `timed_results` to `true`, `false`, or `"ASK"` in a lesson's module setup; omitted settings default to `"ASK"`.
 
-The `CustomQuestions` module uses lesson data such as `assets/learning/geography/europe_capitals.json`. Its `"Question format"` contains placeholders for question fields, and each `data` object must contain those fields plus exactly one other field, used as the answer. Values must be nonempty strings, and all records must use the same answer field. Questions are shuffled and all records are used before repeating. Multiple-choice lessons require at least two distinct answers; typed answers are case-insensitive.
+Quiz difficulty is prompted during setup; press Enter for low, or pass `--difficulty low` or `--difficulty high`. A lesson can also set `difficulty` to `"low"`, `"high"`, or `"ASK"`; the command-line option takes precedence. Currently, difficulty affects only `CustomQuestions` multiple-choice answers.
+
+The `CustomQuestions` module uses lesson data such as `assets/learning/geography/europe_capitals.json`. `"Question format"` contains placeholders for question fields; `"answer"` can provide a template such as `"{capital}"`. If `"answer"` is omitted, each record must have exactly one field outside the question format, used as the answer. An optional `"trick_answers"` setting such as `"{otherCities}"` names a record field containing a list of alternative answers. Template values and answers must be nonempty strings.
+
+At high difficulty, choices preferentially use a question's trick answers and fill remaining slots with other questions' answers. If no trick answers are available, the quiz reports this and uses other answers. Low difficulty excludes trick answers. Duplicate choices and the correct answer are removed from the trick list. Questions are shuffled and all records are used before repeating. Multiple-choice questions require at least two distinct choices; typed answers are case-insensitive.
 
 To add a module, create a Python file using the class name in snake case and subclass `LearningModule`. For this example, save the class in `modules/learning/history.py` and use `"module": "History"` in its lesson JSON:
 

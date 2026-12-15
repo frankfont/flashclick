@@ -23,7 +23,7 @@ from pathlib import Path
 from modules.learning.base import LearningModule, LearningQuestion
 
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 DEFAULT_FREQUENCY = 40
 DEFAULT_RANDOM_IMAGE_INTERVAL = 10  # Seconds between image changes in random image mode
 IMAGE_EXTENSIONS = (".svg", ".png", ".jpg", ".jpeg", ".gif", ".bmp")
@@ -163,6 +163,23 @@ def _get_question_style(value):
             .format(value)
         )
     return normalized
+
+
+def _get_difficulty(value):
+    if isinstance(value, str) and value.upper() == "ASK":
+        print("\nDifficulty:")
+        print("  1. Low (default)")
+        print("  2. High")
+        while True:
+            choice = _read_prompt("Select difficulty (1-2, default 1): ").lower()
+            if choice in ("", "1", "low"):
+                return "low"
+            if choice in ("2", "high"):
+                return "high"
+            print("Please enter 1 for low or 2 for high.")
+    if isinstance(value, str) and value.lower() in ("low", "high"):
+        return value.lower()
+    raise ValueError("difficulty must be 'low', 'high', or 'ASK'.")
 
 
 def _get_timed_results(value):
@@ -966,10 +983,20 @@ def _run_learning(args, parser):
         settings = config["module_settings"]
         question_count = _get_question_count(settings.get("number_of_questions", "ASK"))
         style = _get_question_style(settings.get("style", "ASK"))
+        difficulty = _get_difficulty(
+            args.difficulty if args.difficulty is not None else settings.get("difficulty", "ASK")
+        )
         timed_results = _get_timed_results(settings.get("timed_results", "ASK"))
         module = _load_learning_module(
-            config["module_name"], lesson_path.stem, settings
+            config["module_name"], lesson_path.stem, dict(settings, difficulty=difficulty)
         )
+        if config["module_name"] == "CustomQuestions" and style == "multiple_choice":
+            if difficulty == "high" and not module.has_trick_answers:
+                print("No trick answers are available; using other answers as choices.")
+            elif difficulty == "high":
+                print("High difficulty uses trick answers when available; other answers fill remaining choices.")
+        elif difficulty == "high":
+            print("High difficulty currently affects CustomQuestions multiple-choice answers only.")
         frequency = _get_learning_frequency(args.hz)
         duty_cycle = 0.8 if args.duty_cycle is None else args.duty_cycle
         if not 0.01 <= duty_cycle <= 0.99:
@@ -1035,6 +1062,11 @@ def main():
         help="Select active learning or passive FlashClick mode (prompted if omitted)"
     )
     parser.add_argument(
+        "--difficulty",
+        choices=("low", "high"),
+        help="Learning quiz difficulty (prompted if omitted; default: low)"
+    )
+    parser.add_argument(
         "-f", "--hz",
         type=int,
         help=f"Frequency in Hz (prompted if omitted, default: {DEFAULT_FREQUENCY})"
@@ -1093,6 +1125,9 @@ def main():
     if mode == "active":
         _run_learning(args, parser)
         return
+
+    if args.difficulty is not None:
+        parser.error("--difficulty requires active learning mode")
 
     if args.random_images and args.image:
         parser.error("--random-images cannot be combined with --image")
